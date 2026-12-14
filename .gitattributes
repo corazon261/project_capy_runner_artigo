@@ -1,0 +1,9 @@
+# Projeto Unity do jogo Capy Runner (Teras Studio, todos os direitos reservados):
+# fica no repositório do GitHub, mas fora dos zips das releases (e do Zenodo).
+/Assets/ export-ignore
+/Packages/ export-ignore
+/ProjectSettings/ export-ignore
+/UIElementsSchema/ export-ignore
+/.vsconfig export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
