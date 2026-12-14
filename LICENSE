@@ -1,0 +1,60 @@
+Este repositório reúne materiais com licenças diferentes. Cada parte segue
+apenas a licença indicada abaixo.
+
+======================================================================
+1. Jogo "Capy Runner": todos os direitos reservados
+======================================================================
+
+Abrange: Assets/, Packages/, ProjectSettings/, UIElementsSchema/ e
+.vsconfig (código-fonte C#, cenas, prefabs, sprites, áudios, textos e
+configurações do projeto Unity).
+
+Copyright (c) 2023-2026 Teras Studio. Todos os direitos reservados.
+
+Esses arquivos NÃO estão sob licença livre. A Teras Studio autorizou sua
+disponibilização apenas para fins acadêmicos, didáticos e de
+reprodutibilidade do estudo, sem uso comercial e sem redistribuição do jogo
+como produto, nos termos de docs/AUTORIZACAO_TERAS_STUDIO_assinada.pdf. Qualquer outro
+uso depende de autorização prévia e por escrito da Teras Studio.
+
+======================================================================
+2. Scripts de análise: MIT License
+======================================================================
+
+Abrange: scripts/
+
+Copyright (c) 2026 Lucas Kaue Ribeiro Weber, Luiz Hermano Bernardes Martins,
+Gustavo Borges Arrussul Veiga, Guilherme Menhard e Mateus Estivalet Valau
+(Squad 6, AL0342, UNIPAMPA)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+======================================================================
+3. Dados, documentos e texto do artigo: CC BY 4.0
+======================================================================
+
+Abrange: arquivos .csv da raiz, artefatos/ (exceto trechos de código do jogo
+citados nos prompts), artigo/, docs/, README.md e CITATION.cff.
+
+Copyright (c) 2026 os autores acima (Squad 6, AL0342, UNIPAMPA).
+Licenciado sob Creative Commons Atribuição 4.0 Internacional:
+https://creativecommons.org/licenses/by/4.0/deed.pt-br
+
+Os trechos de código do jogo reproduzidos nos prompts (artefatos/prompts/ e
+artefatos/componentes_BC/prompt_*.txt) continuam sujeitos à Seção 1.

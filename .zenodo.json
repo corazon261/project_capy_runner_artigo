@@ -1,0 +1,38 @@
+{
+  "title": "Artefatos: Problemas Apontados por LLMs em Código de Gameplay: um Estudo Exploratório com Itens de Referência",
+  "upload_type": "dataset",
+  "description": "<p>Pacote de artefatos do artigo do Squad 6 (AL0342 – Verificação e Validação, UNIPAMPA): respostas de 20 execuções de Claude, ChatGPT, Gemini e DeepSeek sobre PlayerController.cs do jogo Capy Runner (402 apontamentos), triagem, itens de referência, prompt, roteiro de revisão, revisão humana R7, teste de controle, script que recalcula as tabelas do artigo e manuscrito.</p><p><strong>Licenças:</strong> dados, documentos e artigo sob CC BY 4.0; scripts de análise sob MIT. O projeto Unity do jogo (Assets/, Packages/, ProjectSettings/, UIElementsSchema/) é da Teras Studio, com todos os direitos reservados, e está incluído apenas para fins acadêmicos e de reprodutibilidade, conforme a autorização em docs/AUTORIZACAO_TERAS_STUDIO_assinada.pdf. Ver o arquivo LICENSE.</p>",
+  "creators": [
+    {
+      "name": "Weber, Lucas Kaue Ribeiro",
+      "affiliation": "Universidade Federal do Pampa (UNIPAMPA)"
+    },
+    {
+      "name": "Martins, Luiz Hermano Bernardes",
+      "affiliation": "Universidade Federal do Pampa (UNIPAMPA)"
+    },
+    {
+      "name": "Veiga, Gustavo Borges Arrussul",
+      "affiliation": "Universidade Federal do Pampa (UNIPAMPA)"
+    },
+    {
+      "name": "Menhard, Guilherme",
+      "affiliation": "Universidade Federal do Pampa (UNIPAMPA)"
+    },
+    {
+      "name": "Valau, Mateus Estivalet",
+      "affiliation": "Universidade Federal do Pampa (UNIPAMPA)"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "language": "por",
+  "keywords": [
+    "Verificação e Validação",
+    "Walkthrough",
+    "LLM",
+    "Revisão de código",
+    "Desenvolvimento de jogos",
+    "Unity"
+  ],
+  "version": "v1.0"
+}

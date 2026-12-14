@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "Se você utilizar este pacote de artefatos ou os dados experimentais, por favor cite conforme abaixo."
+title: "Artefatos Experimentais: Problemas Apontados por LLMs em Código de Gameplay: um Estudo Exploratório com Itens de Referência"
+type: dataset
+authors:
+  - family-names: "Weber"
+    given-names: "Lucas Kaue Ribeiro"
+    email: "lucasweber.aluno@unipampa.edu.br"
+    affiliation: "Universidade Federal do Pampa (UNIPAMPA)"
+  - family-names: "Martins"
+    given-names: "Luiz Hermano Bernardes"
+    email: "luizbernardes.aluno@unipampa.edu.br"
+    affiliation: "Universidade Federal do Pampa (UNIPAMPA)"
+  - family-names: "Veiga"
+    given-names: "Gustavo Borges Arrussul"
+    email: "gustavoveiga.aluno@unipampa.edu.br"
+    affiliation: "Universidade Federal do Pampa (UNIPAMPA)"
+  - family-names: "Menhard"
+    given-names: "Guilherme"
+    email: "guilhermemenhard.aluno@unipampa.edu.br"
+    affiliation: "Universidade Federal do Pampa (UNIPAMPA)"
+  - family-names: "Valau"
+    given-names: "Mateus Estivalet"
+    email: "mateusvalau.aluno@unipampa.edu.br"
+    affiliation: "Universidade Federal do Pampa (UNIPAMPA)"
+repository-code: "https://github.com/corazon261/project_capy_runner_artigo"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - "Verificação e Validação"
+  - "Walkthrough"
+  - "IA Generativa"
+  - "Desenvolvimento de Jogos"
+  - "Unity"
+date-released: "2026-12-14"
+version: "v1.0"
