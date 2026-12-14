@@ -1,0 +1,31 @@
+DeepSeek B1 858bb25f-ec9a-4f27-b7d1-be2f3d5c5d01 24/11 00:07
+Claude B1-B5 C1-C5 agentes 24/11 00:04-00:06
+DeepSeek B2 24dbc14b-0b19-4933-b93c-b49b907ff61c 24/11 00:10
+ChatGPT B1 6b050049-ddd8-83e9-98d7-fa2726cedc0e 24/11 00:12 (logado, chat temporario)
+DeepSeek B3 e0812d47-1686-4580-85b1-fff58bce6e41 24/11 00:13
+Gemini B1 (chat momentaneo, logado, modelo Auto) 24/11 00:16
+ChatGPT B2 6b0500ea-a614-83e9-8490-06e4b81132b0 24/11 00:17
+DeepSeek B4 834585ca-4f94-4722-b9db-592e1f095ecc 24/11 00:15
+Gemini B2 (chat momentaneo) 24/11 00:19 - primeiro clique em enviar falhou, reenviado por clique (1 mensagem)
+ChatGPT B3 6b050150-2b18-83e9-a946-ef8578ed3dcb 24/11 00:20
+DeepSeek B5 f91c3d60-993e-48a2-b0f6-0b33d0073cb1 24/11 00:22
+Gemini B3 (chat momentaneo) 24/11 00:23
+ChatGPT B4 6b05019b-b238-83e8-976a-f41de0321c3d 24/11 00:24
+DeepSeek C1 8f392ccb-8ba0-4412-865b-d276e850c057 24/11 00:25
+Gemini B4 (chat momentaneo) 24/11 00:26
+ChatGPT B5 6b0501e6-24b0-83e9-ace8-2400652b9e65 24/11 00:27
+DeepSeek C2 a5ff133b-18a6-4806-80ac-0b6b5f9d6d23 24/11 00:28
+Gemini B5 (chat momentaneo) 24/11 00:29
+ChatGPT C1 6b050228-4b80-83e9-ae92-04f794d7e4f3 24/11 00:30
+DeepSeek C3 d7a69822-4326-4159-82d3-34b08e40fb98 24/11 00:31
+Gemini C1 (chat momentaneo) 24/11 00:32
+ChatGPT C2 6b050278-d7bc-83e9-96b6-07e31d971348 24/11 00:33
+DeepSeek C4 232b5274-e9d7-470c-b482-7cb58fcda87d 24/11 00:34
+Gemini C2 (chat momentaneo) 24/11 00:35
+ChatGPT C3 6b0502c0-e8d0-83e9-84ae-87a0881a002a 24/11 00:36
+DeepSeek C5 01d74e98-23ef-487f-bf5f-ef3637e7d9d3 24/11 00:37
+Gemini C3 (chat momentaneo) 24/11 00:38
+ChatGPT C4 6b05030c-18b4-83e8-a25f-a79521223149 24/11 00:39
+Gemini C4 (chat momentaneo) 24/11 00:41
+Gemini C5 (chat momentaneo) 24/11 00:43
+ChatGPT C5 6b05034d-640c-83e8-bcb3-21cb2319cd25 24/11 00:42

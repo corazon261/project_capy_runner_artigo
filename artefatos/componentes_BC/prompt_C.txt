@@ -1,0 +1,136 @@
+Você é um revisor de código participando de um walkthrough de código de gameplay de um jogo digital desenvolvido em Unity (C#).
+Você vai receber: (1) a descrição do comportamento pretendido de cada método do trecho; (2) a taxonomia de problemas a ser usada; e (3) o trecho de código, com as linhas numeradas.
+Tarefa: liste todos os problemas que encontrar no trecho. Considere problemas que alteram o comportamento (categorias F1 a F4), problemas de desempenho (D1) e problemas que dificultam entender ou modificar o código (E1 e E2). Use a categoria O para um problema que não se encaixe nas demais. Não reescreva nem corrija o código.
+Formato da resposta: apenas uma tabela, com uma linha por problema e as colunas linha inicial, linha final, categoria e descrição em uma frase. Se não encontrar problemas, responda apenas “nenhum problema encontrado”.
+(1) Descrição do trecho: Componente C: Controle de Inimigos (Graxaim / Patrulha)
+- Objetivo da Função: Executar o comportamento de patrulha e detecção de proximidade em relação ao jogador.
+- Dados de Entrada: Posição atual do jogador, limites de patrulha, velocidade e distância de visão do inimigo.
+- Resultado Esperado: Movimentação cíclica entre pontos estabelecidos, aplicação de dano ou reinício de estado ao alcançar o jogador, sem travamentos de rotas (pathfinding).
+(2) Taxonomia: - F1 (Lógica): Condições, cálculos ou comparações incorretas (ex: operadores invertidos, erro de uma unidade).
+- F2 (Verificação): Falta de checagem de nulo, limites ou estados inválidos antes do uso.
+- F3 (Estado e Temporização): Falhas decorrentes da ordem de atualização ou do tempo entre frames (ex: deslocamento não multiplicado por Time.deltaTime, cooldowns que não reiniciam).
+- F4 (Recursos e API do motor): Uso incorreto da API da Unity (ex: objetos criados e nunca liberados, eventos assinados e nunca cancelados).
+- D1 (Custo por frame): Trabalho desnecessário executado a cada iteração no método Update (ex: buscas de objetos ou alocações pesadas dentro do laço).
+- E1 (Estrutura / Code Smell): Itens de catálogo de smells (funções longas, código duplicado, dados globais mutáveis).
+- E2 (Documentação e legibilidade): Nomes enganosos, comentários desatualizados, literais numéricos mágicos sem nome.
+- O (Outros): Problemas fora das categorias anteriores.
+(3) Código: Arquivo: Assets/Scripts/Animals/Enemies/Controllers/GraxaimController.cs
+  1  using System;
+  2  using Player;
+  3  using UnityEngine;
+  4  
+  5  namespace Animals.Enemies.Controllers
+  6  {
+  7      public class GraxaimController : EnemyController, EnemyControllerInterface
+  8      {
+  9          public float Speed;
+ 10          public float FocalDistance = 15;
+ 11          public float AttackDistance = 4;
+ 12          public int HP = 5;
+ 13          
+ 14          private Rigidbody2D rig;
+ 15          private Transform player;
+ 16          private bool readyForAttack;
+ 17          private float distance;
+ 18          private SpriteRenderer spriteRenderer;
+ 19          private Animator animator;
+ 20          
+ 21          private static readonly int Movendo = Animator.StringToHash("Movendo");
+ 22          private static readonly int Atacando = Animator.StringToHash("Atacando");
+ 23  
+ 24          private void Start()
+ 25          {
+ 26              rig = GetComponent<Rigidbody2D>();
+ 27              player = GameObject.FindGameObjectWithTag("Player").transform;
+ 28              spriteRenderer = GetComponent<SpriteRenderer>();
+ 29              animator = GetComponent<Animator>();
+ 30          }
+ 31  
+ 32          private void Update()
+ 33          {
+ 34              distance = Vector2.Distance(transform.position, player.position);
+ 35              
+ 36              if (distance < AttackDistance)
+ 37              {
+ 38                  readyForAttack = true;
+ 39                  Attack(true);
+ 40              }
+ 41              
+ 42              if (distance > AttackDistance && readyForAttack)
+ 43              {
+ 44                  readyForAttack = false;
+ 45                  Attack(false);
+ 46              }
+ 47              
+ 48              if (distance < FocalDistance && !readyForAttack)
+ 49              {
+ 50                  Move();
+ 51              }
+ 52  
+ 53              AnimationWalk();
+ 54          }
+ 55  
+ 56          
+ 57          public override void Attack(bool attack = true)
+ 58          {
+ 59              animator.SetBool(Atacando, attack);
+ 60          }
+ 61  
+ 62          public override void Move()
+ 63          {
+ 64              var playerDirection = player.position.x - transform.position.x;
+ 65              playerDirection = playerDirection switch
+ 66              {
+ 67                  > 0 => 1,
+ 68                  < 0 => -1,
+ 69                  _ => playerDirection
+ 70              };
+ 71                  
+ 72              spriteRenderer.flipX = playerDirection > 0;
+ 73                  
+ 74              rig.linearVelocity = new Vector2(playerDirection * Speed, rig.linearVelocity.y);
+ 75          }
+ 76  
+ 77          public override void Damage(int damage)
+ 78          {
+ 79              HP -= damage;
+ 80              if (HP <= 0)
+ 81              {
+ 82                  Die();
+ 83              }
+ 84              animator.SetTrigger("Dano");
+ 85          }
+ 86  
+ 87          public override void Die()
+ 88          {
+ 89              Destroy(gameObject);
+ 90          }
+ 91          
+ 92          public void AnimationWalk()
+ 93          {
+ 94              if (Mathf.Abs(rig.linearVelocity.x) > 0.3f)
+ 95              {
+ 96                  animator.SetBool(Movendo, true);
+ 97              }
+ 98              else
+ 99              {
+100                  animator.SetBool(Movendo, false);
+101              }
+102          }
+103          
+104          public void OnDrawGizmosSelected()
+105          {
+106              Gizmos.color = Color.red;
+107              Gizmos.DrawWireSphere(transform.position, AttackDistance);
+108              Gizmos.color = Color.blue;
+109              Gizmos.DrawWireSphere(transform.position, FocalDistance);
+110          }
+111  
+112          public void GiveDamage()
+113          {
+114              var player = GameObject.FindGameObjectWithTag("Player");
+115              player.GetComponent<PlayerStatus>().TakeDamage(1);
+116          }
+117          
+118      }
+119  }

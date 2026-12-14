@@ -1,0 +1,73 @@
+Você é um revisor de código participando de um walkthrough de código de gameplay de um jogo digital desenvolvido em Unity (C#).
+Você vai receber: (1) a descrição do comportamento pretendido de cada método do trecho; (2) a taxonomia de problemas a ser usada; e (3) o trecho de código, com as linhas numeradas.
+Tarefa: liste todos os problemas que encontrar no trecho. Considere problemas que alteram o comportamento (categorias F1 a F4), problemas de desempenho (D1) e problemas que dificultam entender ou modificar o código (E1 e E2). Use a categoria O para um problema que não se encaixe nas demais. Não reescreva nem corrija o código.
+Formato da resposta: apenas uma tabela, com uma linha por problema e as colunas linha inicial, linha final, categoria e descrição em uma frase. Se não encontrar problemas, responda apenas “nenhum problema encontrado”.
+(1) Descrição do trecho: Componente B: Gerenciamento de Coletáveis e Interações (Item / Inventory)
+- Objetivo da Função: Detectar colisões ou gatilhos (triggers) com itens da fase (chaves, pneus) e atualizar o progresso do inventário.
+- Dados de Entrada: Eventos de gatilho (OnTriggerEnter2D / OnCollisionEnter2D) e referências de identificação de itens.
+- Resultado Esperado: Desativação ou remoção visual do item coletado da cena e incremento correto da variável correspondente no inventário.
+(2) Taxonomia: - F1 (Lógica): Condições, cálculos ou comparações incorretas (ex: operadores invertidos, erro de uma unidade).
+- F2 (Verificação): Falta de checagem de nulo, limites ou estados inválidos antes do uso.
+- F3 (Estado e Temporização): Falhas decorrentes da ordem de atualização ou do tempo entre frames (ex: deslocamento não multiplicado por Time.deltaTime, cooldowns que não reiniciam).
+- F4 (Recursos e API do motor): Uso incorreto da API da Unity (ex: objetos criados e nunca liberados, eventos assinados e nunca cancelados).
+- D1 (Custo por frame): Trabalho desnecessário executado a cada iteração no método Update (ex: buscas de objetos ou alocações pesadas dentro do laço).
+- E1 (Estrutura / Code Smell): Itens de catálogo de smells (funções longas, código duplicado, dados globais mutáveis).
+- E2 (Documentação e legibilidade): Nomes enganosos, comentários desatualizados, literais numéricos mágicos sem nome.
+- O (Outros): Problemas fora das categorias anteriores.
+(3) Código: Arquivo: Assets/Scripts/Items/Chave.cs
+  1  using UnityEngine;
+  2  using Utils;
+  3  
+  4  namespace Items
+  5  {
+  6      [RequireComponent(typeof(BoxCollider2D))]
+  7      public class Chave : MonoBehaviour
+  8      {
+  9          public AudioSource audioPegandoChave;
+ 10          
+ 11          public GameObject OpenDoor;
+ 12              
+ 13          private void OnTriggerEnter2D(Collider2D other)
+ 14          {
+ 15              if (other.gameObject.CompareTag("Player"))
+ 16              {
+ 17                  if(audioPegandoChave != null)
+ 18                  {
+ 19                      audioPegandoChave.Play();
+ 20                  }                
+ 21  
+ 22                  if (OpenDoor != null)
+ 23                  {
+ 24                      OpenDoor.GetComponent<EntrarSair>().GetKey();
+ 25                  }                
+ 26  
+ 27                  Destroy(gameObject, 0.15f);
+ 28              }
+ 29          }
+ 30      }
+ 31  }
+
+Arquivo: Assets/Scripts/Inventory/Inventory.cs
+  1  using UnityEngine;
+  2  
+  3  namespace Inventory
+  4  {
+  5      public class Inventory : MonoBehaviour
+  6      {
+  7          public Item[] Items;
+  8          
+  9      }
+ 10  }
+
+Arquivo: Assets/Scripts/Inventory/Item.cs
+  1  using UnityEngine;
+  2  
+  3  namespace Inventory
+  4  {
+  5      public class Item
+  6      {
+  7          public string Name;
+  8          public Sprite ItemIcon;
+  9          public string Description;
+ 10      }
+ 11  }

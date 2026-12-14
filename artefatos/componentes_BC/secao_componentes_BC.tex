@@ -1,0 +1,163 @@
+% =====================================================================
+% Extensão aos Componentes B e C (execuções de 24/11/2026)
+% Inserir depois da Seção 6.6 (Erros das IAs). As tabelas cabem em uma
+% coluna (acmart): tabular* + \footnotesize, como as demais.
+% =====================================================================
+
+\subsection{Extensão aos Componentes B e C}
+\label{sec:bc}
+
+Os Componentes B (coletáveis e inventário: \texttt{Chave.cs},
+\texttt{Inventory.cs} e \texttt{Item.cs}) e C (inimigo:
+\texttt{GraxaimController.cs}) foram revisados depois do Trecho A, com o
+mesmo prompt congelado. Mudaram só os campos (1) e (3): o texto do
+componente, copiado do roteiro humano, e o código numerado. No B, os três
+arquivos vão em sequência, cada um com o nome no topo e a própria
+numeração. Os hashes SHA-256 dos prompts preenchidos são
+\texttt{d0187416\ldots} (B) e \texttt{6930057a\ldots} (C).
+
+Cada IA rodou 5 vezes por componente, em 40 execuções no total, em
+24/11/2026, entre 0h04 e 0h43. O Claude rodou em agentes paralelos; as
+demais, em sequência e em conversa nova a cada execução. Nesta rodada,
+ChatGPT e Gemini estavam com conta logada e foram usados em chat
+temporário. O Gemini não oferecia o Flash-Lite e rodou no modo
+\textit{Auto}. No ChatGPT, a opção que desliga a personalização não
+pôde ser ativada.
+
+A referência humana é a ficha de um único revisor (R7), com 7
+achados: 3 no B e 4 no C. Como B e C não têm defeitos plantados, a
+cobertura mede quantos desses 7 achados cada IA repetiu, e não uma taxa
+de detecção. O casamento é feito pela mesma causa, como no Trecho A.
+
+\begin{table}[h]
+  \caption{Componentes B e C: volume, cobertura da ficha humana e erros.}
+  \label{tab:bc-geral}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccc@{}}
+    \toprule
+    Condição & B & C & Ficha & FP & Cat. div. \\
+    \midrule
+    R7  & 3    & 4    & ---   & ---    & ---   \\
+    Claude   & 16,4 & 28,0 & 35/35 & 2/222  & 4/35  \\
+    DeepSeek & 10,4 & 22,0 & 29/35 & 20/162 & 11/29 \\
+    ChatGPT  & 6,6  & 16,6 & 25/35 & 2/116  & 6/25  \\
+    Gemini   & 6,8  & 9,2  & 29/35 & 5/80   & 14/29 \\
+    \bottomrule
+  \end{tabular*}
+  \par\smallskip\raggedright
+  B e C: achados por execução (média). Ficha: itens do R7 encontrados,
+  somados nas 5 execuções (7 itens $\times$ 5). FP: falsos positivos sobre
+  os achados brutos. Cat. div.: casos em que o item foi achado só com
+  categoria diferente da do R7.
+\end{table}
+
+\begin{table}[h]
+  \caption{Execuções (de 5) que encontraram cada item da ficha humana.}
+  \label{tab:bc-itens}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llcccc@{}}
+    \toprule
+    Item & Problema (categoria) & Cl. & DS & GPT & Gem. \\
+    \midrule
+    B1 & \texttt{EntrarSair} sem checagem (F2) & 5 & 5 & 5 & 5 \\
+    B2 & Inventário não atualizado (O) & 5 & 4 & 2 & 5 \\
+    B3 & \texttt{Item} sem \texttt{Serializable} (F4) & 5 & 4 & 0 & 2 \\
+    C1 & Jogador nulo no \texttt{Start} (F2) & 5 & 5 & 5 & 5 \\
+    C2 & Velocidade não zerada (F3) & 5 & 2 & 4 & 2 \\
+    C3 & \texttt{GiveDamage} sem checagem (F2) & 5 & 5 & 5 & 5 \\
+    C4 & Patrulha ausente (O) & 5 & 4 & 4 & 5 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+O Claude repetiu os 7 itens em todas as execuções. DeepSeek e Gemini
+ficaram em 29/35, e o ChatGPT em 25/35. A maior perda do ChatGPT foi o
+\texttt{[Serializable]} ausente em \texttt{Item}, que ele não apontou em
+nenhuma execução. DeepSeek e Gemini perderam mais a velocidade não
+zerada (C2). A divergência de categoria se concentrou em itens que o
+R7 classificou como O ou F4: Gemini e DeepSeek registraram a falta
+de patrulha como F1 e o \texttt{[Serializable]} como E1, E2, O ou F1.
+
+\begin{table}[h]
+  \caption{Estabilidade entre execuções e concordância com a ficha humana.}
+  \label{tab:bc-kappa}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccccccc@{}}
+    \toprule
+    Modelo & Fleiss $\kappa$ & a & b & c & d & $p_o$ & Cohen $\kappa$ \\
+    \midrule
+    Claude   & 0,90 & 5 & 0 & 14 & 23 & 0,67 & 0,28 \\
+    DeepSeek & 0,74 & 4 & 1 & 11 & 26 & 0,71 & 0,27 \\
+    ChatGPT  & 0,54 & 4 & 1 & 8  & 29 & 0,79 & 0,36 \\
+    Gemini   & 0,72 & 4 & 1 & 9  & 28 & 0,76 & 0,33 \\
+    \bottomrule
+  \end{tabular*}
+  \par\smallskip\raggedright
+  42 unidades: B com 4 blocos e C com 10 blocos, cada um em 3 grupos
+  (funcional, desempenho, evolutividade). Ficam fora a categoria O e os
+  falsos positivos. IA = maioria (3 de 5). a: ambos marcam; b: só o
+  R7; c: só a IA; d: nenhum.
+\end{table}
+
+A estabilidade entre execuções subiu em relação ao Trecho A no Claude
+(0,90), no DeepSeek (0,74) e no Gemini (0,72). No ChatGPT, caiu de 0,63
+para 0,54.
+A concordância com o R7 ficou entre 0,27 e 0,36. O motivo aparece
+na contingência: as IAs marcam quase tudo o que ele marcou (a), mas
+também marcam de 8 a 14 unidades que ele não marcou (c). A maior parte
+delas é de evolutividade: de 4 em 8 no ChatGPT a 10 em 14 no Claude.
+
+\paragraph{Achados que só as IAs fizeram.}
+Vários problemas reais não estão na ficha humana e aparecem na maioria
+das 20 execuções. São eles: o gatilho \texttt{"Dano"} disparado depois de
+\texttt{Die()} (18/20), \texttt{Inventory} sem métodos para adicionar ou
+contar itens (17/20), \texttt{"Dano"} passado como texto em vez de hash
+(16/20) e o limiar \texttt{0.3f} sem nome (16/20). A coleta repetida
+durante os 0,15~s antes do \texttt{Destroy} apareceu em 15/20, mas foi
+classificada como inconclusiva. A confirmação depende de
+\texttt{EntrarSair.GetKey}, que está fora do trecho. No código real,
+\texttt{GetKey} só faz \texttt{hasKey = true}, então a repetição apenas
+toca o som de novo.
+
+\paragraph{Erros.}
+O DeepSeek concentrou os falsos positivos (20/162). Os padrões foram:
+\begin{itemize}
+  \item custo de \texttt{GetComponent} numa coleta que roda uma vez (4);
+  \item \texttt{Vector2.Distance} tratado como trabalho desnecessário (3);
+  \item multiplicar a velocidade do Rigidbody2D por \texttt{deltaTime} (3);
+  \item checagem de nulo em \texttt{other} no \texttt{OnTriggerEnter2D} (3);
+  \item eventos que a classe não assina (2).
+\end{itemize}
+O Gemini teve as duas únicas alucinações verificáveis: em duas execuções
+afirmou que \texttt{Item} herda de \texttt{MonoBehaviour}, o que não
+existe no código. Claude e Gemini também disseram que
+\texttt{using Utils} não é usado, mas \texttt{EntrarSair} está nesse
+namespace. Os inconclusivos foram 21 no Claude, 14 no DeepSeek, 5 no
+Gemini e 4 no ChatGPT. Todos dependem de dados de fora do trecho: o
+\texttt{isTrigger} do collider, onde está o \texttt{AudioSource}, a
+orientação do sprite, o valor de \texttt{Speed} no Inspector e o
+\texttt{GetKey}.
+
+\paragraph{Limites desta extensão.}
+A referência humana é um único revisor, sem reunião, o que torna a
+cobertura uma comparação com uma ficha e não com uma lista consolidada.
+ChatGPT e Gemini rodaram logados, em modo temporário, e o Gemini em
+modelo diferente do usado no Trecho A. A classificação de falsos
+positivos e inconclusivos é proposta do operador e precisa ser conferida
+pelos juízes.
+
+% ---------------------------------------------------------------------
+% Frase opcional para o Resumo (depois dos resultados do Trecho A):
+% Nos Componentes B e C (40 execuções), o Claude repetiu os 7 achados de
+% um revisor humano em todas as execuções; DeepSeek e Gemini, 29/35, e
+% ChatGPT, 25/35. Os falsos positivos se concentraram no DeepSeek
+% (20/162).
+%
+% Frase opcional para a Conclusão:
+% A extensão aos Componentes B e C manteve a ordem entre os modelos e
+% mostrou que as IAs encontram problemas reais que a ficha humana não
+% registrou, ao custo de mais achados para triagem.
+% ---------------------------------------------------------------------
