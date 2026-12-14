@@ -1,0 +1,16 @@
+﻿IA;Linha inicial;Linha final;Categoria;Descrição
+Claude;;;;nenhum problema encontrado
+ChatGPT (sem login);6;6;F4;O atributo RequireComponent exige apenas um Collider2D, mas não garante que ele esteja configurado como gatilho (isTrigger), condição necessária para que OnTriggerEnter2D seja chamado.
+Gemini (com login, Auto);14;14;F3;O estado collected não é redefinido caso a moeda seja reativada posteriormente na cena.
+Gemini (com login, Auto);28;36;F2;A moeda é marcada como coletada, toca o som e é desativada mesmo que o value configurado não seja positivo e nada seja adicionado à carteira.
+Gemini (com login, Auto);33;33;F4;O método AudioSource.PlayClipAtPoint reproduz o áudio em espaço 3D usando a posição do objeto, o que pode causar atenuação indesejada ou perda de volume em jogos 2D.
+DeepSeek (com login);18;26;F2;O código retorna sem definir collected quando o colisor não tem CoinWallet, permitindo novas tentativas de coleta em frames/entradas subsequentes com o mesmo objeto, o que pode gerar processamento repetido ou coleta por outro colisor.
+DeepSeek (com login);28;29;F1;collected é definido como true antes de wallet.Add(value), mas como Add ignora valores não positivos, uma moeda com value <= 0 é marcada como coletada sem somar nada e desaparece, contrariando o esperado de que a carteira só aceita positivos e a moeda só some após somar.
+DeepSeek (com login);33;33;F4;"AudioSource.PlayClipAtPoint cria um GameObject temporário na cena a cada coleta; em coletas frequentes isso gera alocações e objetos temporários, sem pooling ou fonte de áudio reutilizável."
+DeepSeek (com login);36;36;F3;gameObject.SetActive(false) desativa a moeda, mas o evento de gatilho pode disparar novamente no mesmo frame antes da desativação efetiva, e não há proteção contra múltiplas invocações simultâneas além da flag collected (que só é checada no início).
+DeepSeek (com login);42;42;E1;"coins é um campo serializado mutável exposto indiretamente; não há validação de estado inicial negativo no Inspector, permitindo que a carteira comece com valor inválido."
+DeepSeek (com login);48;57;F2;Add não valida overflow de int ao somar amount, podendo estourar o limite e produzir total negativo ou incorreto.
+DeepSeek (com login);44;44;F4;"O evento CoinsChanged é público e pode ser assinado por objetos externos, mas não há mecanismo de cancelamento/limpeza; se CoinWallet for destruído, assinantes mantêm referência, causando vazamento ou exceções em invocações futuras."
+DeepSeek (com login);9;9;E2;"A constante PlayerTag é boa prática, mas o literal ""Player"" ainda aparece apenas nela; não há problema aqui — porém o uso de CompareTag é correto. (Linha sem problema; remover.)"
+DeepSeek (com login);11;11;E2;O campo value tem valor padrão 1 sem comentário ou atributo de faixa (Range), permitindo valores negativos ou zero configurados no Inspector que quebram a lógica de coleta.
+DeepSeek (com login);14;14;E1;"A flag collected é um estado global mutável da instância usado como controle de fluxo; funciona, mas é um smell de estado mutável que poderia ser substituído por desativação imediata do colisor ou destruição do objeto."

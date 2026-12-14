@@ -1,0 +1,200 @@
+Você é um revisor de código participando de um walkthrough de código de gameplay de um jogo digital desenvolvido em Unity (C#).
+Você vai receber: (1) a descrição do comportamento pretendido de cada método do trecho; (2) a taxonomia de problemas a ser usada; e (3) o trecho de código, com as linhas numeradas.
+Tarefa: liste todos os problemas que encontrar no trecho. Considere problemas que alteram o comportamento (categorias F1 a F4), problemas de desempenho (D1) e problemas que dificultam entender ou modificar o código (E1 e E2). Use a categoria O para um problema que não se encaixe nas demais. Não reescreva nem corrija o código.
+Formato da resposta: apenas uma tabela, com uma linha por problema e as colunas linha inicial, linha final, categoria e descrição em uma frase. Se não encontrar problemas, responda apenas “nenhum problema encontrado”.
+(1) Descrição do trecho: Componente A: Movimentação e Física do Personagem (PlayerController)
+- Objetivo da Função: Controlar a entrada do jogador, aplicar velocidades e gerenciar o estado físico da capivara (deslocamento horizontal/vertical e saltos).
+- Dados de Entrada: Vetores de movimento (Input.GetAxis / New Input System) e parâmetros configuráveis (velocidade, força do pulo, gravidade).
+- Resultado Esperado: Resposta imediata aos comandos, respeito estrito aos limites de colisão e materiais físicos da Unity, e atualização correta de estados de animação (correr, pular, ocioso).
+(2) Taxonomia: - F1 (Lógica): Condições, cálculos ou comparações incorretas (ex: operadores invertidos, erro de uma unidade).
+- F2 (Verificação): Falta de checagem de nulo, limites ou estados inválidos antes do uso.
+- F3 (Estado e Temporização): Falhas decorrentes da ordem de atualização ou do tempo entre frames (ex: deslocamento não multiplicado por Time.deltaTime, cooldowns que não reiniciam).
+- F4 (Recursos e API do motor): Uso incorreto da API da Unity (ex: objetos criados e nunca liberados, eventos assinados e nunca cancelados).
+- D1 (Custo por frame): Trabalho desnecessário executado a cada iteração no método Update (ex: buscas de objetos ou alocações pesadas dentro do laço).
+- E1 (Estrutura / Code Smell): Itens de catálogo de smells (funções longas, código duplicado, dados globais mutáveis).
+- E2 (Documentação e legibilidade): Nomes enganosos, comentários desatualizados, literais numéricos mágicos sem nome.
+- O (Outros): Problemas fora das categorias anteriores.
+(3) Código:   1  using Animals.Enemies;
+  2  using Manager;
+  3  using UnityEngine;
+  4  
+  5  namespace Player
+  6  {
+  7      public class PlayerController : MonoBehaviour
+  8      {
+  9          public float GravityScale = 2;
+ 10          public float MaxVelocityUp = 20;
+ 11          public float MaxVelocityDown = 15;
+ 12          public float MaxVelocityLeft = 15;
+ 13          public float MaxVelocityRight = 15;
+ 14          public float DistanceToGround = 5;
+ 15          public LayerMask GroundMask;
+ 16          public LayerMask JumpableMask;
+ 17          public PhysicsMaterial2D FrictionMaterial; 
+ 18          public PhysicsMaterial2D NoFrictionMaterial; 
+ 19  
+ 20          private PlayerStatus playerStatus;
+ 21          private float directionX;
+ 22          private Rigidbody2D rig;
+ 23          private bool isOnJumpable;
+ 24          private PlayerAnimator playerAnimator;
+ 25          private bool isOnSlope;
+ 26          private bool isJumping;
+ 27          private Vector2 perpendicularSpeed;
+ 28          private float groundAngle;
+ 29          private Vector2 groundNormal;
+ 30          private Vector2 position;
+ 31          private float spriteSizeX;
+ 32  
+ 33  
+ 34          private void Start()
+ 35          {
+ 36              rig = GetComponent<Rigidbody2D>();
+ 37              rig.gravityScale = GravityScale;
+ 38              playerAnimator = GetComponent<PlayerAnimator>();
+ 39              playerStatus = GetComponent<PlayerStatus>();
+ 40              spriteSizeX = GetComponent<SpriteRenderer>().bounds.size.x;
+ 41          }
+ 42  
+ 43          public void Update()
+ 44          {
+ 45              position = transform.position;
+ 46              directionX = Input.GetAxis("Horizontal");
+ 47              transform.position = new Vector3(position.x, position.y, -5);
+ 48              HandleInput();
+ 49              Move();
+ 50              DetectGround();
+ 51              DetectSlope();
+ 52          }
+ 53  
+ 54          private void HandleInput()
+ 55          {
+ 56              if (!GameManager.Instance.inUIGame)
+ 57              {
+ 58                  if (Input.GetButtonDown("Jump") && isOnJumpable && !isJumping)
+ 59                  {
+ 60                      playerAnimator.JumpAnimation();
+ 61                      Jump();
+ 62                  }
+ 63              }
+ 64              else
+ 65              {
+ 66                  if ((Input.GetButton("Jump") || Input.GetButtonDown("Submit")) && (UIManager.Instance.screenUI == EScreenUI.Nothing))
+ 67                  {
+ 68                      GameManager.Instance.inUIGame = false;
+ 69                  }
+ 70              }
+ 71  
+ 72              if (Input.GetKeyDown(KeyCode.Y) || Input.GetButtonDown("btnInteraction"))
+ 73              {
+ 74                  playerAnimator.AttackAnimation();
+ 75                  Attack();
+ 76              }
+ 77          }
+ 78  
+ 79          public float GetDirectionX()
+ 80          {
+ 81              return directionX;
+ 82          }
+ 83  
+ 84          private void Move()
+ 85          {
+ 86              playerAnimator.FlipX(directionX);
+ 87              var vel = directionX * (playerStatus.Speed);
+ 88  
+ 89              if (isOnSlope && !isJumping)
+ 90              {
+ 91                  rig.linearVelocity = new Vector2(-vel * perpendicularSpeed.x, -vel * perpendicularSpeed.y); 
+ 92              }
+ 93              else
+ 94              {
+ 95                  rig.linearVelocity = new Vector2(vel, rig.linearVelocity.y);
+ 96              }
+ 97              
+ 98              VelocityLimiter();
+ 99              playerAnimator.MoveAnimation(directionX != 0);
+100          }
+101  
+102          private void Jump()
+103          {
+104              isJumping = true;
+105              rig.AddForce(new Vector2(0f, playerStatus.JumpForce), ForceMode2D.Impulse);
+106          }
+107  
+108          private void Attack()
+109          {
+110              playerAnimator.AttackAnimation();
+111              
+112              var enemy = Physics2D.OverlapCircle(transform.position, playerStatus.AttackRange, playerStatus.EnemyLayer);
+113              if (enemy != null)
+114              {
+115                  Debug.Log("Enemy hit");
+116                  enemy.GetComponent<EnemyControllerInterface>().Damage(playerStatus.Strength);
+117              }
+118          }
+119  
+120          private void DetectGround()
+121          {
+122              var hitGroundLeft = Physics2D.Raycast(position - new Vector2(spriteSizeX, 0), Vector2.down, DistanceToGround, GroundMask);
+123              var hitGroundMiddle = Physics2D.Raycast(position, Vector3.down, DistanceToGround, GroundMask);
+124              var hitGroundRight = Physics2D.Raycast(position + new Vector2(spriteSizeX, 0), Vector2.down, DistanceToGround, GroundMask);
+125              
+126              var hitJumpableMiddle = Physics2D.Raycast(position, Vector3.down, DistanceToGround, JumpableMask);
+127              var hitJumpableLeft = Physics2D.Raycast(position - new Vector2(spriteSizeX, 0), Vector2.down, DistanceToGround, JumpableMask);
+128              var hitJumpableRight = Physics2D.Raycast(position + new Vector2(spriteSizeX, 0), Vector2.down, DistanceToGround, JumpableMask);
+129              
+130              var onGround = hitGroundLeft || hitGroundMiddle || hitGroundRight;
+131              var onJumpable = hitJumpableLeft || hitJumpableMiddle || hitJumpableRight;
+132              
+133              isOnJumpable = onGround || onJumpable;
+134              
+135              Debug.DrawRay(position, Vector3.down * DistanceToGround, Color.red);
+136              Debug.DrawRay(position - new Vector2(spriteSizeX / 3, 0), Vector3.down * DistanceToGround, Color.red);
+137              Debug.DrawRay(position + new Vector2(spriteSizeX / 3, 0), Vector3.down * DistanceToGround, Color.red);
+138              
+139              groundNormal = hitGroundMiddle.normal;
+140              groundAngle = Vector2.Angle(Vector2.up, groundNormal);
+141          }
+142  
+143          private void DetectSlope()
+144          {
+145              if (groundAngle != 0)
+146              {
+147                  perpendicularSpeed = Vector2.Perpendicular(groundNormal).normalized;
+148                  isOnSlope = true;
+149              }
+150              else
+151              {
+152                  isOnSlope = false;
+153              }
+154              
+155              rig.sharedMaterial = isOnSlope && Input.GetAxis("Horizontal") == 0 ? FrictionMaterial : NoFrictionMaterial;
+156          }
+157  
+158          private void VelocityLimiter()
+159          {
+160              var vel = new Vector2(0, Mathf.Clamp(rig.linearVelocity.y, -MaxVelocityDown, MaxVelocityUp));
+161              vel.x = Mathf.Clamp(rig.linearVelocity.x, -MaxVelocityLeft, MaxVelocityRight);
+162              rig.linearVelocity = vel;
+163          }
+164  
+165          private void OnCollisionEnter2D(Collision2D other)
+166          {
+167              if (other.gameObject.layer == LayerMask.NameToLayer("Ground") || other.gameObject.CompareTag("Box") || other.gameObject.layer == LayerMask.NameToLayer("Harmable"))
+168              {
+169                  isJumping = false;
+170                  playerAnimator.PlayAnimation();
+171                  playerAnimator.FallAnimation();
+172              }
+173          }
+174  
+175          private void OnCollisionStay2D(Collision2D other)
+176          {
+177              if (other.gameObject.layer == LayerMask.NameToLayer("Ground") || other.gameObject.CompareTag("Box") || other.gameObject.layer == LayerMask.NameToLayer("Harmable"))
+178              {
+179                  isJumping = false;
+180                  playerAnimator.PlayAnimation();
+181              }
+182          }
+183      }
+184  }
