@@ -32,6 +32,7 @@ Submetemos o arquivo `Assets/Scripts/Player/PlayerController.cs` (184 linhas) do
 | [scripts/gerar_planilhas_classificacao.py](scripts/gerar_planilhas_classificacao.py) | Gera as planilhas de `artefatos/classificacao/`. |
 | [docs/GABARITO_E_REDEFINICOES.md](docs/GABARITO_E_REDEFINICOES.md) | Histórico das definições de F4 e E1, exclusão de F4 e evidência de que os itens não foram plantados. |
 | [docs/DECLARACAO_IA.md](docs/DECLARACAO_IA.md) | Declaração de uso de IA: modelos avaliados, triagem e ferramentas de apoio, com datas. |
+| [docs/CHECKLIST_LLM.md](docs/CHECKLIST_LLM.md) | Checklist de relato de estudo com LLM: as oito diretrizes de Baltes et al. (llm-guidelines.org) aplicadas ao estudo, com a situação de cada item. |
 | [docs/AUTORIZACAO_TERAS_STUDIO_assinada.pdf](docs/AUTORIZACAO_TERAS_STUDIO_assinada.pdf) | Autorização da Teras Studio para uso e publicação do código (versão em texto: [`.md`](docs/AUTORIZACAO_TERAS_STUDIO.md)). |
 | `Assets/`, `Packages/`, `ProjectSettings/` | Projeto Unity do jogo (todos os direitos reservados; ver seção 7). |
 
