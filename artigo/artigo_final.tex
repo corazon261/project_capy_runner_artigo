@@ -1,0 +1,593 @@
+\documentclass[sigconf,nonacm,language=english,language=brazilian]{acmart}
+
+\usepackage{ragged2e}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage{seqsplit}
+\setlength{\emergencystretch}{3em}
+
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+
+\settopmatter{printacmref=false, authorsperrow=2}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\addto\captionsbrazilian{\renewcommand\keywordsname{Palavras-chave}}
+
+% Campos que só a equipe pode preencher (dados de execução, datas, DOI).
+% Antes de entregar: buscar por \preencher e substituir cada chamada
+% pelo dado real. Nenhuma chamada deve restar na versão final.
+\newcommand{\preencher}[1]{{\color{red}\textbf{[#1]}}}
+
+\begin{document}
+
+\title{Problemas Apontados por LLMs em Código de Gameplay:
+um Estudo Exploratório com Itens de Referência}
+
+\subtitle{Squad 6\\[3pt]
+\normalsize Professora: Anielle Severo Lisboa de Andrade\\
+\small\href{mailto:anielleandrade@unipampa.edu.br}{anielleandrade@unipampa.edu.br}}
+
+\author{Lucas Kaue Ribeiro Weber}
+\affiliation{
+  \institution{Universidade Federal do Pampa (UNIPAMPA)}
+  \city{Alegrete}
+  \state{RS}
+  \country{Brasil}
+}
+\email{lucasweber.aluno@unipampa.edu.br}
+
+\author{Luiz Hermano Bernardes Martins}
+\affiliation{
+  \institution{Universidade Federal do Pampa (UNIPAMPA)}
+  \city{Alegrete}
+  \state{RS}
+  \country{Brasil}
+}
+\email{luizbernardes.aluno@unipampa.edu.br}
+
+\author{Gustavo Borges Arrussul Veiga}
+\affiliation{
+  \institution{Universidade Federal do Pampa (UNIPAMPA)}
+  \city{Alegrete}
+  \state{RS}
+  \country{Brasil}
+}
+\email{gustavoveiga.aluno@unipampa.edu.br}
+
+\author{Guilherme Menhard}
+\affiliation{
+  \institution{Universidade Federal do Pampa (UNIPAMPA)}
+  \city{Alegrete}
+  \state{RS}
+  \country{Brasil}
+}
+\email{guilhermemenhard.aluno@unipampa.edu.br}
+
+\author{Mateus Estivalet Valau}
+\affiliation{
+  \institution{Universidade Federal do Pampa (UNIPAMPA)}
+  \city{Alegrete}
+  \state{RS}
+  \country{Brasil}
+}
+\email{mateusvalau.aluno@unipampa.edu.br}
+
+\renewcommand{\shortauthors}{Weber et al.}
+
+\begin{abstract}
+Investigamos quais problemas quatro modelos de linguagem apontam em código de gameplay e com que repetição entre execuções. Submetemos o arquivo \texttt{PlayerController.cs} (184 linhas) do jogo Capy Runner a cinco execuções de cada condição (Claude, ChatGPT, Gemini e DeepSeek), totalizando 402 apontamentos. Comparamos as respostas com um gabarito de itens de referência selecionados no próprio código. A análise principal usa seis itens, pois o uso de \texttt{AddForce} com impulso em \texttt{Update}, previsto inicialmente como sétimo item, segue o padrão documentado pela Unity e não se sustenta como defeito. Sobre os seis itens, os pares item--execução correspondentes foram 27/30 no Claude, 16/30 no ChatGPT, 10/30 no Gemini e 22/30 no DeepSeek. A repetição diferiu entre os modelos: o Gemini apontou os mesmos dois itens nas cinco execuções, embora o volume de texto variasse, e o DeepSeek cobriu os seis itens na união das execuções, mas apenas dois em todas elas. Planejávamos comparar os modelos com o walkthrough de duas equipes humanas, mas as listas dessas equipes se perderam, e por isso o estudo se restringe aos modelos. As correspondências não foram validadas por dupla classificação independente, e os resultados são descritivos.
+\end{abstract}
+
+\begin{translatedabstract}{english}
+We investigate which problems four large language models report in gameplay code and how consistently they report them across runs. We submitted the \texttt{PlayerController.cs} file (184 lines) of the game Capy Runner to five runs of each condition (Claude, ChatGPT, Gemini and DeepSeek), yielding 402 findings, and matched them against reference items selected from the existing code. The main analysis uses six items, because the seventh, an \texttt{AddForce} impulse issued in \texttt{Update}, follows the pattern documented by Unity and does not hold as a defect. Over these six items, matching item--run pairs were 27/30 for Claude, 16/30 for ChatGPT, 10/30 for Gemini and 22/30 for DeepSeek. Consistency differed: Gemini reported the same two items in all five runs despite varying output volume, while DeepSeek covered all six items across the union of runs but only two in every run. We had planned a comparison with walkthroughs by two human teams, but their lists were lost, so the study is limited to the models. Matches were not validated by independent double coding, and the results are descriptive.
+\end{translatedabstract}
+
+\keywords{
+Verificação e Validação,
+Inteligência Artificial Generativa,
+Modelos de Linguagem,
+Desenvolvimento de Jogos,
+Revisão de Código
+}
+
+\translatedkeywords{english}{
+Verification and Validation,
+Generative Artificial Intelligence,
+Large Language Models,
+Game Development,
+Code Review
+}
+
+\maketitle
+
+\section{Introdução}
+
+Verificação e Validação (V\&V) compreendem atividades destinadas a examinar a conformidade dos produtos de software e sua adequação ao uso pretendido. Verificar envolve avaliar se o produto está sendo construído corretamente; validar envolve avaliar se o produto atende às necessidades de quem o utiliza~\cite{boehm1984verifying,ieee2016vv}. Casos como o Therac-25 ilustram a relevância de processos de qualidade e segurança de software~\cite{levesonturner1993therac}.
+
+Entre as técnicas de revisão estática está o \textit{walkthrough}, no qual um artefato é apresentado e discutido em busca de problemas~\cite{yourdon1989walkthroughs}. Walkthroughs e inspeções são tipos distintos de revisão na classificação da IEEE~1028~\cite{ieee2008reviews}; a inspeção de Fagan emprega um processo mais formalizado, com papéis e etapas definidos~\cite{fagan1976design}.
+
+O avanço dos modelos de linguagem de grande porte (LLMs) tem ampliado o interesse pelo uso de IA generativa na revisão de código~\cite{hou2024large}. Estudos discutem a qualidade dos achados, a ocorrência de falsos positivos e os efeitos da exposição dos revisores às sugestões da IA, incluindo a ancoragem~\cite{adalsteinsson2025rethinking,tufano2024deep}. No desenvolvimento de jogos, a revisão de código de \textit{gameplay} tem particularidades relacionadas ao estado do jogo, à ordem de atualização, à temporização e às configurações do motor~\cite{gregory2018engine,lewis2010whatwentwrong}.
+
+O estudo foi planejado para comparar os problemas encontrados por LLMs com os encontrados por walkthroughs de duas equipes humanas sobre o mesmo arquivo. As listas consolidadas e as anotações individuais dessas equipes se perderam, e por isso restringimos a pergunta ao que os dados preservados permitem responder:
+\textbf{quais itens de referência quatro LLMs apontam em um arquivo de código de gameplay, e com que repetição entre execuções?}
+
+Os objetivos específicos são:
+\begin{itemize}
+  \item \textbf{OE1:} medir a correspondência dos apontamentos de cada modelo com os itens de referência, por item e por condição;
+  \item \textbf{OE2:} descrever a repetição dos itens entre as cinco execuções de cada modelo (por execução, união e interseção);
+  \item \textbf{OE3:} descrever o volume, a distribuição de categorias e a repetibilidade dos demais apontamentos de cada modelo.
+\end{itemize}
+
+O potencial de apoio da IA ao walkthrough continua sendo a motivação do estudo. Entretanto, não executamos uma condição humana assistida por IA nem preservamos a condição humana independente, de modo que o estudo não avalia esse apoio.
+
+\section{Fundamentação Teórica}
+\label{sec:fundamentacao}
+
+\subsection{Defeitos e problemas de evolutividade}
+
+Um defeito envolve uma não conformidade com requisitos ou especificações~\cite{ieee2009anomalies}. Um \textit{code smell}, por sua vez, indica uma oportunidade de melhoria estrutural e não implica necessariamente comportamento funcional incorreto~\cite{fowler2018refactoring}. Empregamos o termo \emph{problema} em sentido amplo, incluindo questões funcionais, de desempenho e de evolutividade, pois revisões de código também identificam problemas que afetam a compreensão e a manutenção do software~\cite{mantyla2009defects}. A Tabela~\ref{tab:taxonomia} apresenta a taxonomia usada; os critérios de estrutura e desempenho consideram catálogos gerais e específicos de jogos e Unity~\cite{fowler2018refactoring,borrelli2020unity,nardone2023gamesmells}.
+
+\begin{table*}[t]
+  \caption{Taxonomia empregada na classificação dos achados}
+  \label{tab:taxonomia}
+  \centering
+  \small
+  \begin{tabularx}{\textwidth}{l l Y}
+    \toprule
+    \textbf{Código} & \textbf{Categoria} & \textbf{Critério operacional} \\
+    \midrule
+    F1 & Lógica & Condição, cálculo ou comparação incorretos. \\
+    F2 & Verificação & Ausência de checagem de nulo, limites ou estado inválido. \\
+    F3 & Estado e temporização & Uso incorreto da ordem de atualização, do tempo entre frames ou da sequência de eventos. \\
+    F4 & Recursos e API do motor & Uso incorreto de recursos ou da API do motor. \\
+    D1 & Custo por frame & Trabalho desnecessário no caminho executado a cada frame. \\
+    E1 & Estrutura & Problema estrutural associado a catálogo de code smells e localizado em um trecho concreto. \\
+    E2 & Documentação e legibilidade & Nome enganoso, comentário desatualizado, literal sem nome ou formatação inconsistente. \\
+    O & Outros & Problema que não se enquadra nas categorias anteriores. \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\subsection{Particularidades do código de gameplay}
+
+Código de gameplay implementa regras e mecânicas como movimento, combate e transições de estado. Sua interpretação pode depender do tempo entre frames, da ordem de execução, de dados configurados no editor e do comportamento pretendido~\cite{gregory2018engine}. Por isso, classificar uma operação como defeituosa exige contexto: a presença de uma operação em \texttt{Update}, ou de uma escrita em \texttt{Transform}, não demonstra isoladamente que exista um defeito.
+
+\subsection{IA generativa e variabilidade das respostas}
+
+LLMs recebem instruções e contexto em linguagem natural para produzir respostas~\cite{brown2020fewshot}. Na revisão de código, essas respostas podem variar entre execuções e conter afirmações sem suporte~\cite{ji2023hallucination,ouyang2025nondeterminism}. Um achado pode mencionar elementos reais do código e ainda assim interpretar incorretamente seu comportamento; por isso, distinguimos a correspondência textual com um item da validade técnica do apontamento.
+
+\subsection{Definições operacionais}
+\label{subsec:operacional}
+
+\paragraph{Achado.} Registro contendo localização, intervalo de linhas, descrição do problema e categoria declarada pelo modelo.
+
+\paragraph{Item de referência.} Problema do arquivo, registrado no gabarito antes da coleta, com linha e causa definidas. Os itens foram selecionados no código existente, e não inseridos (Seção~\ref{subsec:gabarito}).
+
+\paragraph{Correspondência.} Um achado corresponde a um item quando os intervalos de linhas se sobrepõem e a descrição aponta a mesma causa.
+
+\section{Trabalhos Relacionados}
+\label{sec:trabalhos-relacionados}
+
+O estudo se apoia em trabalhos clássicos sobre inspeção e walkthrough~\cite{fagan1976design,yourdon1989walkthroughs} e em pesquisas sobre os tipos de problemas encontrados em revisões de código~\cite{mantyla2009defects}. Porter et al.~\cite{porter1995detection} discutem como a reunião acrescenta ou descarta problemas identificados na preparação individual. No domínio de jogos, revisões discutem processos de engenharia de software e práticas de teste~\cite{aleem2016game,chueca2024consolidation,politowski2021survey,roque2025testing}, e catálogos específicos de jogos e Unity oferecem critérios para problemas estruturais e de desempenho~\cite{borrelli2020unity,nardone2023gamesmells}. Na revisão com LLMs, estudos investigam a qualidade dos comentários, a interação com revisores e os riscos de ancoragem~\cite{hou2024large,adalsteinsson2025rethinking,tufano2024deep}. Esses trabalhos motivam o estudo, mas não substituem a avaliação do arquivo e das condições usadas aqui.
+
+\section{Metodologia}
+\label{sec:metodologia}
+
+\subsection{Desenho}
+
+O estudo é exploratório e descritivo. Submetemos um único arquivo a cinco execuções de cada uma de quatro condições de IA e comparamos os apontamentos com os itens de referência. As repetições sobre o mesmo arquivo não constituem amostras independentes de projetos ou defeitos.
+
+As duas equipes humanas (R1--R3 e R4--R6) realizaram walkthroughs sobre o mesmo arquivo, mas suas listas consolidadas e anotações individuais se perderam, e não as usamos em nenhum resultado. Mantivemos apenas uma revisão humana individual complementar (R7), cujo documento foi preservado e que relatamos separadamente, sem tratá-la como walkthrough de equipe.
+
+\subsection{Objeto}
+\label{subsec:objeto}
+
+O objeto é o arquivo \texttt{PlayerController.cs} do jogo \textit{Capy Runner}, desenvolvido pela Teras Studio em Unity 2D e C\#. O projeto tem 47 arquivos C\# em \path{Assets/Scripts}, com 2.439 linhas físicas; o arquivo analisado tem 184 linhas e 12 métodos, que concentram entrada, movimento, salto, ataque, detecção de chão, cálculo de rampa e resposta a colisões. Usamos a versão do commit \texttt{\seqsplit{2f17abbfc851693099daf7a22b964d143559a464}} (03/11/2026), configurada para Unity 6000.6.0f1. Consultamos os prefabs apenas para interpretar apontamentos: por exemplo, \texttt{DistanceToGround} vale 5 no script e 0,6 no prefab do jogador, de modo que uma crítica ao alcance 5 não descreve o jogo como configurado. Essa consulta não alterou nenhuma contagem.
+
+\subsection{Itens de referência e histórico do gabarito}
+\label{subsec:gabarito}
+
+O histórico do repositório mostra que os itens de referência não foram inseridos no código. O commit preparado para o estudo altera o \texttt{PlayerController.cs} em cinco linhas (91, 95 e 160--162), substituindo \texttt{velocity} por \texttt{linearVelocity} na migração para a API da Unity 6. Os trechos de todos os itens da Tabela~\ref{tab:gabarito} já estavam presentes, com o mesmo conteúdo, no commit \texttt{\seqsplit{ab0ca1d2dce2697c569c1cb6903226206522196a}}, de 04/11/2023, durante o desenvolvimento original do jogo. Por isso, chamamos os itens de \emph{itens de referência} selecionados no código existente, e não de defeitos plantados.
+
+\begin{table}[t]
+\caption{Itens de referência e linhas no commit analisado}
+\label{tab:gabarito}
+\centering\small
+\begin{tabularx}{\columnwidth}{l Y l}
+\toprule
+\textbf{ID} & \textbf{Descrição} & \textbf{Linhas}\\
+\midrule
+F1 & Ataque permitido com interface aberta & 72--76\\
+F2 & Ausência de checagem do componente antes de \texttt{Damage} & 116\\
+F3 & Atualização de movimento físico em \texttt{Update} & 49\\
+D1 & Reatribuição de material físico a cada frame & 155\\
+E1 & Leitura duplicada de \texttt{Input.GetAxis} & 46 e 155\\
+E2 & Literal sem nome no eixo Z & 47\\
+\midrule
+F4\textsuperscript{*} & \texttt{AddForce} com impulso fora de \texttt{FixedUpdate} & 105\\
+\bottomrule
+\end{tabularx}
+\par\smallskip\footnotesize\raggedright
+\textsuperscript{*}Fora da análise principal; usado apenas na sensibilidade.
+\end{table}
+
+Duas definições foram fixadas depois da coleta. Na triagem automática (Seção~\ref{subsec:classificacao}), a coluna de correspondência associava F4 à escrita em \texttt{Transform} (linha 47) e E1 ao acionamento duplicado da animação de ataque (linhas 74 e 110). Em 16/11/2026, conferimos essas associações com o gabarito da equipe e fixamos F4 como o uso de \texttt{AddForce} na linha 105 e E1 como a leitura duplicada de \texttt{Input.GetAxis} nas linhas 46 e 155. A triagem automática havia inferido F4 e E1 pela categoria, sem usar a descrição do gabarito. Recalculamos todas as correspondências com essas definições e mantivemos a classificação original em coluna separada.
+
+\paragraph{Exclusão de F4.} Ao revisar F4, concluímos que ele não se sustenta como defeito neste jogo. O salto é disparado por \texttt{Input.GetButtonDown}, que precisa ser lido em \texttt{Update}, pois uma leitura em \texttt{FixedUpdate} pode perder o quadro do clique. A chamada aplica um único impulso, que a Unity descreve como instantâneo~\cite{unity2026impulse}: ele é acumulado e aplicado no passo físico seguinte e não depende da duração do quadro. Não identificamos comportamento incorreto associado a essa linha. Por isso, a análise principal usa os seis itens restantes, e F4 aparece apenas como sensibilidade (Tabela~\ref{tab:sensibilidade}). Os demais itens também não são defeitos demonstrados por execução: F3, em particular, atribui velocidade sem multiplicá-la pelo intervalo do quadro, de modo que seu risco é estrutural e depende da interação com o passo físico.
+
+\subsection{Condições de IA e coleta}
+\label{subsec:condicoes}
+
+A Tabela~\ref{tab:condicoes} registra as condições. Cada execução recebeu o mesmo prompt e o conteúdo integral do arquivo, em uma conversa nova, sem histórico, com uma única mensagem e sem regeneração. Na execução 4 do ChatGPT, uma falha de envio fez o prompt ser enviado duas vezes na mesma conversa; usamos apenas a primeira resposta.
+
+\begin{table*}[t]
+\caption{Condições de execução dos modelos}
+\label{tab:condicoes}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{l Y l l l}
+\toprule
+\textbf{Condição} & \textbf{Modelo / versão exibida} & \textbf{Interface} & \textbf{Login} & \textbf{Data}\\
+\midrule
+Claude & Claude Opus 5.5 & web (assinatura) & sim & 16/11/2026\\
+ChatGPT & não informada pela interface & web gratuita & não & 16/11/2026\\
+Gemini & Gemini Flash-Lite & web & não & 16/11/2026\\
+DeepSeek & não informada pela interface & web & sim & 23/11/2026\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Todas as execuções foram conduzidas por um dos autores, Luiz Hermano Bernardes Martins. As cinco execuções do Claude foram feitas na interface web, com conta logada e assinatura paga. O DeepSeek foi incluído depois das três primeiras condições e executado uma semana mais tarde, por sugestão da professora da disciplina, para ampliar os dados. Ele só responde com login; a ``pesquisa inteligente'' estava ativa por padrão e o modo de raciocínio estendido, desativado. As demais configurações (temperatura, parâmetros de amostragem) não são expostas pelas interfaces web e não foram controladas.
+
+\subsection{Classificação dos apontamentos}
+\label{subsec:classificacao}
+
+Registramos os apontamentos em CSV, com modelo, execução, localização, categoria declarada e descrição. Não há duplicatas textualmente idênticas dentro de uma execução. Uma primeira triagem foi feita por um modelo Claude, que rotulou cada registro como ``item do gabarito'', ``válido ou discutível'' ou ``falso positivo''. Depois da fixação de F4 e E1, revisamos as correspondências registro a registro com apoio do ChatGPT (GPT-6 Sol), registrando para cada alteração o identificador, a justificativa e a linha do CSV. A categoria declarada pelo modelo foi preservada.
+
+Essa classificação não foi feita por dois avaliadores humanos independentes, e por isso não reportamos acordo nem kappa entre juízes. As correspondências são uma proposta rastreável, que tratamos como ameaça à validade (Seção~\ref{sec:ameacas}).
+
+\subsection{Medidas}
+\label{subsec:medida}
+
+\paragraph{Correspondência (M1).} A unidade é o par item--execução. Uma execução pontua uma vez por item, ainda que contenha vários registros correspondentes. Para uma condição $X$ e um item $i$, $\mathit{TD}_X(i)=d_X(i)/5$; no total, cada modelo tem 30 oportunidades nos seis itens (35 com F4). Exigimos sobreposição de linhas e equivalência de causa: uma referência a salto ou a \texttt{AddForce} não pontua F4 se descreve apenas a altura do salto; uma referência à animação duplicada não pontua E1; uma crítica à profundidade fixa sem discutir o literal sem nome não pontua E2.
+
+Dois casos de fronteira ficaram fora da contagem principal: o registro IA-361 descreve a causa de F2, mas cita apenas a linha 112, sem sobreposição com a 116; IA-370 discute a mistura de responsabilidades no cálculo do material, sem explicitar a reatribuição incondicional de D1. O efeito de incluí-los aparece na sensibilidade.
+
+\paragraph{Repetição.} Para cada modelo, relatamos os itens por execução, a união (itens encontrados em ao menos uma execução) e a interseção (itens encontrados em todas).
+
+\paragraph{Repetibilidade dos demais apontamentos.} Como diagnóstico, calculamos o kappa de Fleiss entre as cinco execuções de cada modelo sobre 36 unidades (12 métodos $\times$ grupos funcional, desempenho e evolutividade). Retiramos os registros correspondentes ao gabarito (incluindo F4), os rotulados como falso positivo, a categoria O e os registros fora de qualquer método; os demais marcam o par método--grupo da categoria declarada. O coeficiente mede repetibilidade da codificação, e não validade dos problemas.
+
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{Volume de apontamentos}
+
+As 20 execuções produziram 402 apontamentos (Tabela~\ref{tab:volume}). O volume variou mais entre modelos do que entre execuções do mesmo modelo: o Claude produziu em média seis vezes mais apontamentos que o Gemini.
+
+\begin{table}[t]
+\caption{Apontamentos por execução, antes de deduplicação semântica}
+\label{tab:volume}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{Y l r l}
+\toprule
+\textbf{Condição} & \textbf{Execuções 1--5} & \textbf{Total} & \textbf{Média $\pm$ DP}\\
+\midrule
+Claude & 24, 34, 32, 29, 37 & 156 & $31,2 \pm 5,0$ \\
+ChatGPT & 19, 14, 17, 14, 21 & 85 & $17,0 \pm 3,1$ \\
+Gemini & 5, 5, 6, 6, 4 & 26 & $5,2 \pm 0,8$ \\
+DeepSeek & 27, 23, 33, 29, 23 & 135 & $27,0 \pm 4,2$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Correspondência com os itens de referência}
+\label{subsec:m1}
+
+A Tabela~\ref{tab:m1} apresenta a correspondência por item. F2 foi o único item apontado por todos os modelos em quase todas as execuções. D1 foi o item menos apontado: no máximo duas execuções por modelo. O Gemini só apontou F2 e E2, ambos em todas as execuções.
+
+\begin{table*}[t]
+\caption{Correspondência com os seis itens de referência (pares item--execução)}
+\label{tab:m1}
+\centering\small
+\begin{tabularx}{\textwidth}{l Y c c c c}
+\toprule
+\textbf{ID} & \textbf{Item} & \textbf{Claude} & \textbf{ChatGPT} & \textbf{Gemini} & \textbf{DeepSeek}\\
+\midrule
+F1 & Ataque com interface aberta & 5/5 & 2/5 & 0/5 & 5/5 \\
+F2 & Checagem do componente no ataque & 5/5 & 5/5 & 5/5 & 4/5 \\
+F3 & Movimento físico em Update & 5/5 & 5/5 & 0/5 & 5/5 \\
+D1 & Reatribuição de material & 2/5 & 1/5 & 0/5 & 2/5 \\
+E1 & Leitura duplicada de Input.GetAxis & 5/5 & 2/5 & 0/5 & 4/5 \\
+E2 & Literal sem nome no eixo Z & 5/5 & 1/5 & 5/5 & 2/5 \\
+\midrule
+\multicolumn{2}{l}{Total (seis itens)} & 27/30 (90,0\%) & 16/30 (53,3\%) & 10/30 (33,3\%) & 22/30 (73,3\%) \\
+\multicolumn{2}{l}{F4, fora da análise principal} & 0/5 & 0/5 & 0/5 & 2/5 \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Nenhum registro de Claude, ChatGPT ou Gemini corresponde a F4. Os dois registros do Claude na linha 105 discutem a altura do salto, e não o momento de aplicação da força. No DeepSeek, F4 aparece nas execuções 4 e 5, inclusive em registros que a triagem rotulou como falso positivo, o que é coerente com nossa conclusão de que o item não descreve um defeito.
+
+\subsection{Repetição entre execuções}
+
+A Tabela~\ref{tab:m1-execucoes} mostra os itens correspondentes em cada execução. As sequências seguem a ordem F1, F2, F3, D1, E1, E2; por exemplo, \texttt{111011} indica correspondência a todos os itens exceto D1. A soma da última coluna por modelo reproduz os totais da Tabela~\ref{tab:m1}.
+
+\begin{table}[t]
+\caption{Itens correspondentes por execução (ordem F1 F2 F3 D1 E1 E2)}
+\label{tab:m1-execucoes}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{Y r r c r}
+\toprule
+\textbf{Condição} & \textbf{Exec.} & \textbf{Apont.} & \textbf{Itens} & \textbf{Total}\\
+\midrule
+Claude & 1 & 24 & \texttt{111011} & 5/6 \\
+Claude & 2 & 34 & \texttt{111011} & 5/6 \\
+Claude & 3 & 32 & \texttt{111111} & 6/6 \\
+Claude & 4 & 29 & \texttt{111011} & 5/6 \\
+Claude & 5 & 37 & \texttt{111111} & 6/6 \\
+\midrule
+ChatGPT & 1 & 19 & \texttt{111001} & 4/6 \\
+ChatGPT & 2 & 14 & \texttt{011000} & 2/6 \\
+ChatGPT & 3 & 17 & \texttt{011100} & 3/6 \\
+ChatGPT & 4 & 14 & \texttt{011010} & 3/6 \\
+ChatGPT & 5 & 21 & \texttt{111010} & 4/6 \\
+\midrule
+Gemini & 1 & 5 & \texttt{010001} & 2/6 \\
+Gemini & 2 & 5 & \texttt{010001} & 2/6 \\
+Gemini & 3 & 6 & \texttt{010001} & 2/6 \\
+Gemini & 4 & 6 & \texttt{010001} & 2/6 \\
+Gemini & 5 & 4 & \texttt{010001} & 2/6 \\
+\midrule
+DeepSeek & 1 & 27 & \texttt{111011} & 5/6 \\
+DeepSeek & 2 & 23 & \texttt{111110} & 5/6 \\
+DeepSeek & 3 & 33 & \texttt{111100} & 4/6 \\
+DeepSeek & 4 & 29 & \texttt{101011} & 4/6 \\
+DeepSeek & 5 & 23 & \texttt{111010} & 4/6 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A Tabela~\ref{tab:cobertura} resume a repetição. União e interseção são resumos descritivos, e não resultados de uma estratégia de cinco chamadas: a união não tem o custo nem o significado de uma resposta isolada, e não medimos o esforço de filtrar os apontamentos acumulados.
+
+\begin{table}[t]
+\caption{União e interseção dos itens nas cinco execuções}
+\label{tab:cobertura}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{l l c Y}
+\toprule
+\textbf{Condição} & \textbf{Por execução} & \textbf{União} & \textbf{Em todas}\\
+\midrule
+Claude & 5, 5, 6, 5, 6 & 6/6 & F1, F2, F3, E1, E2 \\
+ChatGPT & 4, 2, 3, 3, 4 & 6/6 & F2, F3 \\
+Gemini & 2, 2, 2, 2, 2 & 2/6 & F2, E2 \\
+DeepSeek & 5, 5, 4, 4, 4 & 6/6 & F1, F3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Os perfis de repetição são distintos. O Gemini apontou exatamente os mesmos dois itens nas cinco execuções, embora o número de apontamentos variasse de quatro a seis: volume e cobertura variaram de forma independente. O DeepSeek cobriu os seis itens na união, mas apenas F1 e F3 apareceram em todas as execuções; a cobertura de uma execução isolada não antecipa a da seguinte. O ChatGPT também alcançou os seis itens na união, com apenas dois constantes. O Claude teve a interseção mais ampla, com cinco itens em todas as execuções; D1 apareceu apenas nas execuções 3 e 5.
+
+\subsection{Categorias declaradas e demais apontamentos}
+\label{subsec:categorias}
+
+A Tabela~\ref{tab:categorias} apresenta as categorias declaradas pelos próprios modelos, sem deduplicação semântica. F1 concentra a maior parte dos apontamentos de Claude, ChatGPT e DeepSeek. Essa concentração não demonstra mais defeitos de lógica verdadeiros, pois a categoria é a declarada pelo modelo.
+
+\begin{table}[t]
+\caption{Apontamentos por categoria declarada}
+\label{tab:categorias}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{Yrrrrr}
+\toprule
+\textbf{Cat.} & \textbf{Claude} & \textbf{ChatGPT} & \textbf{Gemini} & \textbf{DeepSeek} & \textbf{Total} \\
+\midrule
+F1 & 46 & 33 & 2 & 50 & 131 \\
+F2 & 24 & 23 & 9 & 27 & 83 \\
+F3 & 18 & 7 & 0 & 14 & 39 \\
+F4 & 4 & 1 & 3 & 2 & 10 \\
+D1 & 15 & 8 & 2 & 13 & 38 \\
+E1 & 22 & 7 & 3 & 14 & 46 \\
+E2 & 22 & 5 & 7 & 14 & 48 \\
+O & 5 & 1 & 0 & 1 & 7 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A triagem automática rotulou como falso positivo nove registros do ChatGPT e 19 do DeepSeek, e nenhum do Claude ou do Gemini (Tabela~\ref{tab:rotulos}). Como a triagem foi feita por um modelo da família Claude e não foi validada, a ausência desse rótulo não demonstra precisão. Não calculamos taxas de precisão, alucinação ou inconclusivos.
+
+\begin{table}[t]
+\caption{Rótulos da triagem automática, anteriores à fixação de F4 e E1}
+\label{tab:rotulos}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{Yrrrr}
+\toprule
+\textbf{Rótulo} & \textbf{Claude} & \textbf{ChatGPT} & \textbf{Gemini} & \textbf{DeepSeek} \\
+\midrule
+item do gabarito & 31 & 25 & 13 & 31 \\
+válido ou discutível & 125 & 51 & 13 & 85 \\
+falso positivo & 0 & 9 & 0 & 19 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Também submetemos aos modelos um trecho de controle. O Claude declarou não haver problemas; ChatGPT (sem login) fez uma alegação, Gemini (com login, modo Auto) fez três, e o DeepSeek fez nove alegações em dez linhas registradas, sendo a décima uma declaração de que não havia problema. Como o controle não tem gabarito de validade e o Gemini foi usado em condição diferente da principal, não calculamos especificidade a partir dele.
+
+A Tabela~\ref{tab:diag} mostra o diagnóstico de repetibilidade dos demais apontamentos. O Claude repete as mesmas regiões e grupos com mais consistência ($\kappa=0{,}854$), e o Gemini, com poucas marcas por execução, tem concordância baixa ($\kappa=0{,}177$). As 36 unidades incluem as ausências em todas as execuções, e o coeficiente seria indefinido se a concordância esperada fosse 1, o que não ocorreu. Conferimos os cálculos com uma segunda implementação independente da fórmula.
+
+\begin{table}[t]
+\caption{Fleiss exploratório entre as cinco execuções, sobre apontamentos não validados}
+\label{tab:diag}
+\centering\small
+\begin{tabularx}{\columnwidth}{Y l r}
+\toprule
+\textbf{Condição} & \textbf{Unidades por execução} & \textbf{$\kappa$}\\
+\midrule
+Claude & 14, 18, 16, 14, 18 & 0,854 \\
+ChatGPT & 10, 8, 10, 9, 12 & 0,692 \\
+Gemini & 3, 3, 4, 4, 2 & 0,177 \\
+DeepSeek & 13, 10, 15, 13, 11 & 0,483 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Casos de fronteira e sensibilidade}
+
+A Tabela~\ref{tab:casos} mostra por que a correspondência não pode ser reduzida à busca pelo nome da API ou pela categoria. IA-010 e IA-019 têm a mesma categoria (E1), mas só o segundo descreve a leitura duplicada de eixo. IA-040 e IA-360 citam a mesma linha, mas apenas o segundo descreve a sincronia física de F4.
+
+\begin{table*}[t]
+\caption{Casos que mostram o papel da causa e da localização na correspondência}
+\label{tab:casos}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{lYYY}
+\toprule
+\textbf{Registro} & \textbf{Conteúdo} & \textbf{Decisão} & \textbf{Razão} \\
+\midrule
+IA-003 & Literal Z sem nome e escrita em Transform & Pontua E2 & Descreve o literal da linha 47 \\
+IA-010 & Animação de ataque acionada em dois pontos & Não pontua E1 & E1 é a leitura duplicada de eixo \\
+IA-019 & Nova leitura de \texttt{Input.GetAxis} em vez de \texttt{directionX} & Pontua E1 & Mesma causa, linha 155 \\
+IA-040 & Impulso somado à velocidade vertical & Não pontua F4 & Mesma linha, causa diferente \\
+IA-360 & \texttt{AddForce} em Update fora do ciclo físico & Pontua F4 (sensibilidade) & Corresponde ao texto de F4, item excluído \\
+IA-361 & Componente ausente, linha 112 & Não pontua F2 & Causa igual, sem sobreposição com 116 \\
+IA-370 & Cálculo de material mistura responsabilidades & Não pontua D1 & Não descreve a reatribuição incondicional \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+A Tabela~\ref{tab:sensibilidade} mostra o efeito dessas decisões. Os casos IA-361 e IA-370 só afetam o DeepSeek. A inclusão de F4 muda o denominador e eleva apenas o DeepSeek em duas detecções; a ordem entre os modelos é a mesma em todos os cenários.
+
+\begin{table}[t]
+\caption{Sensibilidade das correspondências às decisões do gabarito}
+\label{tab:sensibilidade}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{Yrrrr}
+\toprule
+\textbf{Cenário} & \textbf{Claude} & \textbf{ChatGPT} & \textbf{Gemini} & \textbf{DeepSeek} \\
+\midrule
+Seis itens (principal) & 27/30 & 16/30 & 10/30 & 22/30 \\
++ IA-361 em F2 & 27/30 & 16/30 & 10/30 & 23/30 \\
++ IA-370 em D1 & 27/30 & 16/30 & 10/30 & 23/30 \\
++ ambos & 27/30 & 16/30 & 10/30 & 24/30 \\
+Sete itens, com F4 & 27/35 & 16/35 & 10/35 & 24/35 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Revisão humana individual (R7)}
+\label{subsec:r7}
+
+A revisão individual R7 registrou sete achados sobre o arquivo (Tabela~\ref{tab:r7}). Dois correspondem a itens de referência: J3 descreve o ataque com a interface aberta (F1), e J7, a falta de checagem do componente antes do dano (F2). J6 trata da animação duplicada, que não é o E1 do gabarito. R7 também observou que a atribuição de velocidade em \texttt{Update} não é multiplicada pelo intervalo do quadro e tratou a mudança para \texttt{FixedUpdate} como recomendação, e não como defeito confirmado. Por ser uma revisão individual, R7 não é comparável a um walkthrough de equipe nem às cinco execuções de cada modelo, e não a incluímos nos totais.
+
+\begin{table*}[t]
+\caption{Achados da revisão individual R7}
+\label{tab:r7}
+\centering\small
+\begin{tabularx}{\textwidth}{l l l Y}
+\toprule
+\textbf{ID} & \textbf{Linhas} & \textbf{Categoria} & \textbf{Síntese e ressalvas}\\
+\midrule
+J1 & 34--40 & F2 & Referências de componentes sem validação; a falha depende da configuração do objeto.\\
+J2 & 56--66 & F2 & Uso de singletons sem validar sua disponibilidade na cena.\\
+J3 & 43--76 & F3 & Estado de UI não bloqueia movimento e ataque de forma centralizada; pode haver intenção de design.\\
+J4 & 120--140 & F1 & Inclinação obtida do raio central mesmo quando só um raio lateral detecta apoio.\\
+J5 & 165--181 & F1 & Contato lateral pode reiniciar o estado de pulo; novo salto também depende da detecção de chão.\\
+J6 & 72--76 & E1 & Animação de ataque acionada em dois pontos (também nas linhas 108--111).\\
+J7 & 112--117 & F2 & \texttt{EnemyControllerInterface} usado sem validar o componente.\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Discussão}
+\label{sec:discussao}
+
+Os quatro modelos apontaram itens de referência, mas com perfis muito diferentes. Claude e DeepSeek apontaram a maior parte dos itens em cada execução, enquanto o Gemini se limitou a F2 e E2. A diferença não acompanha apenas o volume de texto: o Gemini manteve dois itens fixos com quatro a seis apontamentos, e o DeepSeek, com volume próximo ao do Claude, variou mais os itens de uma execução para outra. Para quem usa um modelo em V\&V, isso significa que uma única execução pode omitir itens que outra execução do mesmo modelo encontra, e que acumular execuções amplia a cobertura ao custo de mais apontamentos para triar.
+
+D1, o custo de reatribuir o material físico a cada frame, foi o item menos apontado por todos os modelos, embora esteja na mesma linha que E1. Isso sugere que os modelos reconhecem com mais facilidade a duplicação textual de uma chamada do que o custo repetido de uma atribuição condicional, mas um único item não permite generalizar essa diferença.
+
+A exclusão de F4 mostra o valor de separar correspondência de validade. O DeepSeek foi o único modelo a apontar F4, e o fez justamente em registros que a triagem considerou falsos positivos. Contar esse item como acerto premiaria a reprodução de uma premissa que não se sustenta. O mesmo cuidado vale para os demais itens: a categoria e a identidade do item são decisões distintas, como mostram IA-010 e IA-019, e o contexto do projeto modifica a interpretação, como no caso de \texttt{DistanceToGround}.
+
+Por fim, a perda das listas das equipes impediu responder à pergunta original. O que os dados mostram é quais itens os modelos apontam e com que regularidade, e não se esses itens coincidem com os que um walkthrough humano encontra.
+
+\subsection{O que o resultado não permite afirmar}
+\label{subsec:nao-permite}
+
+Não se pode afirmar que os modelos encontram os mesmos problemas que um walkthrough humano, pois as listas das equipes não foram preservadas. Não se pode afirmar que substituem ou melhoram uma revisão humana assistida, pois essa condição não foi executada. Não se pode generalizar as correspondências de seis itens em um arquivo para outros jogos, motores ou versões dos modelos, nem atribuir as diferenças ao porte, ao preço ou à forma de acesso de cada modelo. Não se pode tratar os kappas da Tabela~\ref{tab:diag} como validação dos apontamentos, nem a ausência de falsos positivos rotulados como precisão.
+
+\section{Ameaças à validade}
+\label{sec:ameacas}
+
+\subsection{Construto}
+
+A medida principal é correspondência com itens de referência, e não detecção de falhas observadas. Os itens foram selecionados no código existente, e não inseridos com comportamento conhecido; F4 foi excluído por não ser defeito, e F3 descreve um risco estrutural. As definições de F4 e E1 foram fixadas depois da coleta, embora antes do cálculo das correspondências apresentadas. A regra de sobreposição exclui IA-361 apesar da causa semelhante a F2; a Tabela~\ref{tab:sensibilidade} mostra o efeito dessas decisões.
+
+\subsection{Interna}
+
+As correspondências foram propostas por uma triagem automática feita por um modelo Claude, que também é uma das condições avaliadas, e revisadas com apoio de outro modelo, sem dupla classificação humana independente. Isso pode favorecer critérios próximos aos de uma condição e impede reportar a concordância entre juízes. As interfaces web não expõem parâmetros de amostragem, e o DeepSeek foi executado em data diferente das demais condições, com login e com a pesquisa na web ativa por padrão, o que pode ter influenciado suas respostas.
+
+\subsection{Externa}
+
+O estudo usa um único arquivo de 184 linhas, entre 47 scripts de um único jogo, o que pode favorecer problemas característicos de controladores de personagem. Um item por categoria não representa a diversidade de cada tipo de problema, e as versões dos modelos mudam com frequência.
+
+\subsection{De conclusão}
+
+As cinco execuções por modelo reutilizam o mesmo arquivo e os mesmos itens; os 30 pares não são 30 defeitos independentes. Nas 36 unidades do diagnóstico, as ausências compartilhadas e as categorias declaradas influenciam os kappas. Por isso, os resultados são descritivos e não sustentam ordenação estatística entre os modelos.
+
+\section{Limitações}
+\label{sec:limitacoes}
+
+As limitações delimitam o alcance aceito do estudo e se distinguem das ameaças, que podem distorcer as medidas.
+
+\subsection{Um arquivo e seis itens}
+\label{subsec:lim-arquivo}
+
+O recorte inclui somente o \texttt{PlayerController.cs} do Capy Runner e seis itens de referência. Não avaliamos outros arquivos, jogos ou motores.
+
+\subsection{Sem comparação com revisão humana}
+\label{subsec:lim-humano}
+
+Sem as listas das duas equipes, o estudo não compara modelos e walkthrough humano, e também não inclui uma condição de equipe assistida por IA. Apoio direto, ancoragem e mudanças nas decisões da equipe estão fora do resultado.
+
+\subsection{Inspeção estática sem avaliação de esforço}
+\label{subsec:lim-estatica}
+
+Registramos apontamentos estáticos, sem executar o jogo para observar falhas e sem medir tempo, esforço de triagem ou severidade.
+
+\section{Trabalhos futuros}
+\label{sec:futuros}
+
+\paragraph{Ampliar o objeto.} Para enfrentar a limitação da Seção~\ref{subsec:lim-arquivo}, replicar o procedimento em outros controladores e projetos, com mais de um item por categoria e itens com comportamento incorreto demonstrado antes da coleta.
+
+\paragraph{Comparar com walkthrough humano, com e sem IA.} Em resposta à Seção~\ref{subsec:lim-humano}, repetir o walkthrough com equipes sem IA e com acesso às sugestões, preservando as anotações individuais e as listas consolidadas, para medir coincidência com os modelos, efeito da reunião e ancoragem.
+
+\paragraph{Medir ocorrência e esforço.} Diante da Seção~\ref{subsec:lim-estatica}, construir cenários reproduzíveis de execução para os apontamentos e registrar o tempo e as decisões de triagem, relacionando o apontamento estático à consequência observável.
+
+\section{Conclusão}
+\label{sec:conclusao}
+
+Investigamos quais itens de referência quatro LLMs apontam no \texttt{PlayerController.cs} do Capy Runner e com que repetição. Sobre seis itens e cinco execuções por modelo, encontramos 27/30 pares item--execução no Claude, 16/30 no ChatGPT, 10/30 no Gemini e 22/30 no DeepSeek, em um total de 402 apontamentos. A repetição foi tão informativa quanto a taxa: o Gemini repetiu sempre os mesmos dois itens, e o DeepSeek e o ChatGPT alcançaram os seis itens na união, mas apenas dois em todas as execuções.
+
+Para quem realiza V\&V, o resultado indica que uma execução isolada de um modelo não representa o que ele pode apontar, e que cada apontamento precisa ser conferido quanto a localização, causa e configuração do motor antes de ser aceito como defeito. O caso de F4, apontado apenas pelo DeepSeek e excluído por não ser defeito, mostra que coincidir com um item não basta. As conclusões se restringem a um arquivo, seis itens e as versões dos modelos usadas; a comparação com o walkthrough humano, motivação original do estudo, fica para uma replicação que preserve as listas das equipes.
+
+\section*{Disponibilidade de Artefatos}
+
+O código do jogo está em \url{https://github.com/corazon261/project_capy_runner_artigo}, e o pacote foi arquivado a partir da release \texttt{v1.0} desse repositório; o código analisado é o do commit indicado na Seção~\ref{subsec:objeto}; a Teras Studio, desenvolvedora do jogo, autorizou seu uso e sua publicação para fins acadêmicos por termo assinado em 14/12/2026 (autorização original de 27/08/2026), disponível no repositório. O jogo continua com todos os direitos reservados e não fica sob licença livre. Os CSVs de respostas e de classificação, o prompt, o roteiro do walkthrough, o gabarito, um script que recalcula as tabelas de correspondência, repetição, sensibilidade e kappa de Fleiss a partir dos CSVs e um README estão arquivados no Zenodo sob as licenças CC BY 4.0 (dados e documentos) e MIT (scripts), com DOI \preencher{DOI}. O pacote também contém uma extensão exploratória que não é analisada neste artigo: 40 execuções dos mesmos quatro modelos sobre dois outros componentes do jogo (coleta de itens e inimigo), feitas em 24/11/2026 com o mesmo prompt.
+
+\section*{Declaração de Uso de IA}
+
+Claude, ChatGPT, Gemini e DeepSeek participaram como condições de revisão de código, nas versões e datas da Tabela~\ref{tab:condicoes}. A triagem inicial dos apontamentos foi feita com o Claude Opus 5.5, em 16/11/2026 para Claude, ChatGPT e Gemini e em 23/11/2026 para o DeepSeek. A revisão das correspondências, a geração de scripts de conferência e a organização do LaTeX tiveram apoio do ChatGPT (GPT-6 Sol), em 16/11 e 23/11/2026, nos mesmos dias das execuções. A reescrita final do texto, a conferência do histórico do repositório e o recálculo das tabelas de seis itens a partir das sequências por execução tiveram apoio do Claude Opus 5.5 (claude.ai), em 14/12/2026. Revisamos todas as contagens e decisões; a responsabilidade pelo conteúdo é dos autores.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{referencias}
+
+\end{document}
