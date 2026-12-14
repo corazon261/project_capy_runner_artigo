@@ -23,7 +23,7 @@ authors:
     given-names: "Mateus Estivalet"
     email: "mateusvalau.aluno@unipampa.edu.br"
     affiliation: "Universidade Federal do Pampa (UNIPAMPA)"
-doi: "10.5281/zenodo.25216256"
+doi: "10.5281/zenodo.25216255"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25216255"
@@ -39,4 +39,4 @@ keywords:
   - "Desenvolvimento de Jogos"
   - "Unity"
 date-released: "2026-12-14"
-version: "v1.0.1"
+version: "v1.1"
