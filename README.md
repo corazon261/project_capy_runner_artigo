@@ -7,7 +7,7 @@ Pacote de artefatos do artigo do **Squad 6**, disciplina AL0342 (Verificação e
 - **Autores:** Lucas Kaue Ribeiro Weber, Luiz Hermano Bernardes Martins, Gustavo Borges Arrussul Veiga, Guilherme Menhard, Mateus Estivalet Valau (UNIPAMPA).
 - **Repositório:** <https://github.com/corazon261/project_capy_runner_artigo>
 - **DOI (Zenodo):** [10.5281/zenodo.25216255](https://doi.org/10.5281/zenodo.25216255) (todas as versões; sempre leva à mais recente). Cada release tem também um DOI próprio, listado no registro do Zenodo.
-- **Versão arquivada citada no artigo:** release `v1.1` deste repositório. As releases `v1.0` e `v1.0.1` têm os mesmos dados; a `v1.1` acrescenta o checklist de relato com LLM (`docs/CHECKLIST_LLM.md`), a revisão das ameaças à validade e este README atualizado.
+- **Versão arquivada citada no artigo:** release `v1.1` deste repositório, DOI [10.5281/zenodo.25216573](https://doi.org/10.5281/zenodo.25216573). As releases `v1.0` e `v1.0.1` têm os mesmos dados; a `v1.1` acrescenta o checklist de relato com LLM (`docs/CHECKLIST_LLM.md`), a revisão das ameaças à validade e este README atualizado.
 - **Como citar:** ver [CITATION.cff](CITATION.cff).
 
 ## 2. O estudo
