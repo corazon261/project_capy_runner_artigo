@@ -9,6 +9,7 @@
 \usepackage{float}
 \usepackage{xurl}
 \usepackage{seqsplit}
+\usepackage{tikz}
 \setlength{\emergencystretch}{3em}
 
 \newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
@@ -308,9 +309,198 @@ E2 & Literal sem nome no eixo Z & 5/5 & 1/5 & 5/5 & 2/5 \\
 
 Nenhum registro de Claude, ChatGPT ou Gemini corresponde a F4. Os dois registros do Claude na linha 105 discutem a altura do salto, e não o momento de aplicação da força. No DeepSeek, F4 aparece nas execuções 4 e 5, inclusive em registros que a triagem rotulou como falso positivo, o que é coerente com nossa conclusão de que o item não descreve um defeito.
 
+\subsection{Exemplos de apontamentos}
+\label{subsec:exemplos}
+
+A Tabela~\ref{tab:exemplos} reúne apontamentos reais, um para cada item de referência e dois que se repetiram entre execuções sem corresponder a item algum. As descrições foram abreviadas sem alterar o sentido; o texto completo está no CSV publicado. IA-244 foi declarado pelo ChatGPT como D1, mas descreve a leitura repetida de \texttt{Input.GetAxis} e por isso pontua E1, e não D1: a categoria declarada e o item correspondente são decisões distintas. A crítica ao sinal da velocidade em rampa, rotulada como falso positivo pela triagem porque a direção resultante está correta, apareceu na execução 2 do ChatGPT e nas cinco execuções do DeepSeek. Já a crítica ao alcance \texttt{DistanceToGround} = 5 apareceu nas cinco execuções do Claude; ela é coerente com o script, mas não com o jogo configurado, em que o prefab usa 0,6 (Seção~\ref{subsec:objeto}). Os dois casos mostram que repetir um apontamento não o torna válido.
+
+\begin{table*}[t]
+\caption{Exemplos de apontamentos e decisão de correspondência}
+\label{tab:exemplos}
+\centering\small
+\begin{tabularx}{\textwidth}{l l l l Y l}
+\toprule
+\textbf{Registro} & \textbf{Condição (exec.)} & \textbf{Linhas} & \textbf{Cat.} & \textbf{Descrição (abreviada)} & \textbf{Decisão}\\
+\midrule
+IA-189 & ChatGPT (1) & 72--76 & F1 & A entrada de ataque não é condicionada ao estado \texttt{inUIGame}, permitindo atacar com a interface ativa. & Pontua F1\\
+IA-160 & Gemini (1) & 116 & F2 & Falta verificação de nulo para o resultado de \texttt{GetComponent<EnemyControllerInterface>()} antes de \texttt{Damage}. & Pontua F2\\
+IA-268 & DeepSeek (1) & 43--52 & F3 & Movimentação via \texttt{rig.linearVelocity} aplicada em \texttt{Update}, não sincronizado com o passo da física. & Pontua F3\\
+IA-084 & Claude (3) & 155 & D1 & \texttt{rig.sharedMaterial} é reatribuído a cada frame, mesmo quando o material não mudou. & Pontua D1\\
+IA-244 & ChatGPT (4) & 155 & D1 & \texttt{Input.GetAxis("Horizontal")} é consultado novamente, embora o valor já esteja em \texttt{directionX}. & Pontua E1\\
+IA-158 & Gemini (1) & 47 & E2 & Uso do literal numérico mágico $-5$ para a posição no eixo Z. & Pontua E2\\
+IA-302 & DeepSeek (2) & 91 & F1 & Na rampa, a velocidade $-vel \cdot \mathit{perpendicularSpeed}$ pode inverter o movimento. & Falso positivo (triagem)\\
+IA-015 & Claude (1) & 14 & F1 & \texttt{DistanceToGround} = 5 é grande demais e permite pular no ar. & Nenhum item; prefab usa 0,6\\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
 \subsection{Repetição entre execuções}
 
-A Tabela~\ref{tab:m1-execucoes} mostra os itens correspondentes em cada execução. As sequências seguem a ordem F1, F2, F3, D1, E1, E2; por exemplo, \texttt{111011} indica correspondência a todos os itens exceto D1. A soma da última coluna por modelo reproduz os totais da Tabela~\ref{tab:m1}.
+A Tabela~\ref{tab:m1-execucoes} mostra os itens correspondentes em cada execução. As sequências seguem a ordem F1, F2, F3, D1, E1, E2; por exemplo, \texttt{111011} indica correspondência a todos os itens exceto D1. A soma da última coluna por modelo reproduz os totais da Tabela~\ref{tab:m1}. A Figura~\ref{fig:repeticao} mostra os mesmos dados em forma de grade, o que torna visível o padrão de cada modelo: a faixa contínua do Claude, as duas linhas fixas do Gemini e a variação de ChatGPT e DeepSeek.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize]
+\node[anchor=east] at (-0.08,-0.150) {F1};
+\node[anchor=east] at (-0.08,-0.450) {F2};
+\node[anchor=east] at (-0.08,-0.750) {F3};
+\node[anchor=east] at (-0.08,-1.050) {D1};
+\node[anchor=east] at (-0.08,-1.350) {E1};
+\node[anchor=east] at (-0.08,-1.650) {E2};
+\node[anchor=south] at (0.750,0.02) {Claude};
+\node[anchor=north,text=black!60] at (0.150,-1.820) {\tiny 1};
+\path[fill=black!75,draw=white,line width=0.6pt] (0.020,-0.020) rectangle (0.280,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.020,-0.320) rectangle (0.280,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.020,-0.620) rectangle (0.280,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (0.020,-0.920) rectangle (0.280,-1.180);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.020,-1.220) rectangle (0.280,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.020,-1.520) rectangle (0.280,-1.780);
+\node[anchor=north,text=black!60] at (0.450,-1.820) {\tiny 2};
+\path[fill=black!75,draw=white,line width=0.6pt] (0.320,-0.020) rectangle (0.580,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.320,-0.320) rectangle (0.580,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.320,-0.620) rectangle (0.580,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (0.320,-0.920) rectangle (0.580,-1.180);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.320,-1.220) rectangle (0.580,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.320,-1.520) rectangle (0.580,-1.780);
+\node[anchor=north,text=black!60] at (0.750,-1.820) {\tiny 3};
+\path[fill=black!75,draw=white,line width=0.6pt] (0.620,-0.020) rectangle (0.880,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.620,-0.320) rectangle (0.880,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.620,-0.620) rectangle (0.880,-0.880);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.620,-0.920) rectangle (0.880,-1.180);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.620,-1.220) rectangle (0.880,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.620,-1.520) rectangle (0.880,-1.780);
+\node[anchor=north,text=black!60] at (1.050,-1.820) {\tiny 4};
+\path[fill=black!75,draw=white,line width=0.6pt] (0.920,-0.020) rectangle (1.180,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.920,-0.320) rectangle (1.180,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.920,-0.620) rectangle (1.180,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (0.920,-0.920) rectangle (1.180,-1.180);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.920,-1.220) rectangle (1.180,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (0.920,-1.520) rectangle (1.180,-1.780);
+\node[anchor=north,text=black!60] at (1.350,-1.820) {\tiny 5};
+\path[fill=black!75,draw=white,line width=0.6pt] (1.220,-0.020) rectangle (1.480,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (1.220,-0.320) rectangle (1.480,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (1.220,-0.620) rectangle (1.480,-0.880);
+\path[fill=black!75,draw=white,line width=0.6pt] (1.220,-0.920) rectangle (1.480,-1.180);
+\path[fill=black!75,draw=white,line width=0.6pt] (1.220,-1.220) rectangle (1.480,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (1.220,-1.520) rectangle (1.480,-1.780);
+\node[anchor=south] at (2.470,0.02) {ChatGPT};
+\node[anchor=north,text=black!60] at (1.870,-1.820) {\tiny 1};
+\path[fill=black!75,draw=white,line width=0.6pt] (1.740,-0.020) rectangle (2.000,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (1.740,-0.320) rectangle (2.000,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (1.740,-0.620) rectangle (2.000,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (1.740,-0.920) rectangle (2.000,-1.180);
+\path[fill=white,draw=black!25,line width=0.4pt] (1.740,-1.220) rectangle (2.000,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (1.740,-1.520) rectangle (2.000,-1.780);
+\node[anchor=north,text=black!60] at (2.170,-1.820) {\tiny 2};
+\path[fill=white,draw=black!25,line width=0.4pt] (2.040,-0.020) rectangle (2.300,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (2.040,-0.320) rectangle (2.300,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (2.040,-0.620) rectangle (2.300,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (2.040,-0.920) rectangle (2.300,-1.180);
+\path[fill=white,draw=black!25,line width=0.4pt] (2.040,-1.220) rectangle (2.300,-1.480);
+\path[fill=white,draw=black!25,line width=0.4pt] (2.040,-1.520) rectangle (2.300,-1.780);
+\node[anchor=north,text=black!60] at (2.470,-1.820) {\tiny 3};
+\path[fill=white,draw=black!25,line width=0.4pt] (2.340,-0.020) rectangle (2.600,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (2.340,-0.320) rectangle (2.600,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (2.340,-0.620) rectangle (2.600,-0.880);
+\path[fill=black!75,draw=white,line width=0.6pt] (2.340,-0.920) rectangle (2.600,-1.180);
+\path[fill=white,draw=black!25,line width=0.4pt] (2.340,-1.220) rectangle (2.600,-1.480);
+\path[fill=white,draw=black!25,line width=0.4pt] (2.340,-1.520) rectangle (2.600,-1.780);
+\node[anchor=north,text=black!60] at (2.770,-1.820) {\tiny 4};
+\path[fill=white,draw=black!25,line width=0.4pt] (2.640,-0.020) rectangle (2.900,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (2.640,-0.320) rectangle (2.900,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (2.640,-0.620) rectangle (2.900,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (2.640,-0.920) rectangle (2.900,-1.180);
+\path[fill=black!75,draw=white,line width=0.6pt] (2.640,-1.220) rectangle (2.900,-1.480);
+\path[fill=white,draw=black!25,line width=0.4pt] (2.640,-1.520) rectangle (2.900,-1.780);
+\node[anchor=north,text=black!60] at (3.070,-1.820) {\tiny 5};
+\path[fill=black!75,draw=white,line width=0.6pt] (2.940,-0.020) rectangle (3.200,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (2.940,-0.320) rectangle (3.200,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (2.940,-0.620) rectangle (3.200,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (2.940,-0.920) rectangle (3.200,-1.180);
+\path[fill=black!75,draw=white,line width=0.6pt] (2.940,-1.220) rectangle (3.200,-1.480);
+\path[fill=white,draw=black!25,line width=0.4pt] (2.940,-1.520) rectangle (3.200,-1.780);
+\node[anchor=south] at (4.190,0.02) {Gemini};
+\node[anchor=north,text=black!60] at (3.590,-1.820) {\tiny 1};
+\path[fill=white,draw=black!25,line width=0.4pt] (3.460,-0.020) rectangle (3.720,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (3.460,-0.320) rectangle (3.720,-0.580);
+\path[fill=white,draw=black!25,line width=0.4pt] (3.460,-0.620) rectangle (3.720,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (3.460,-0.920) rectangle (3.720,-1.180);
+\path[fill=white,draw=black!25,line width=0.4pt] (3.460,-1.220) rectangle (3.720,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (3.460,-1.520) rectangle (3.720,-1.780);
+\node[anchor=north,text=black!60] at (3.890,-1.820) {\tiny 2};
+\path[fill=white,draw=black!25,line width=0.4pt] (3.760,-0.020) rectangle (4.020,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (3.760,-0.320) rectangle (4.020,-0.580);
+\path[fill=white,draw=black!25,line width=0.4pt] (3.760,-0.620) rectangle (4.020,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (3.760,-0.920) rectangle (4.020,-1.180);
+\path[fill=white,draw=black!25,line width=0.4pt] (3.760,-1.220) rectangle (4.020,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (3.760,-1.520) rectangle (4.020,-1.780);
+\node[anchor=north,text=black!60] at (4.190,-1.820) {\tiny 3};
+\path[fill=white,draw=black!25,line width=0.4pt] (4.060,-0.020) rectangle (4.320,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (4.060,-0.320) rectangle (4.320,-0.580);
+\path[fill=white,draw=black!25,line width=0.4pt] (4.060,-0.620) rectangle (4.320,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (4.060,-0.920) rectangle (4.320,-1.180);
+\path[fill=white,draw=black!25,line width=0.4pt] (4.060,-1.220) rectangle (4.320,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (4.060,-1.520) rectangle (4.320,-1.780);
+\node[anchor=north,text=black!60] at (4.490,-1.820) {\tiny 4};
+\path[fill=white,draw=black!25,line width=0.4pt] (4.360,-0.020) rectangle (4.620,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (4.360,-0.320) rectangle (4.620,-0.580);
+\path[fill=white,draw=black!25,line width=0.4pt] (4.360,-0.620) rectangle (4.620,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (4.360,-0.920) rectangle (4.620,-1.180);
+\path[fill=white,draw=black!25,line width=0.4pt] (4.360,-1.220) rectangle (4.620,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (4.360,-1.520) rectangle (4.620,-1.780);
+\node[anchor=north,text=black!60] at (4.790,-1.820) {\tiny 5};
+\path[fill=white,draw=black!25,line width=0.4pt] (4.660,-0.020) rectangle (4.920,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (4.660,-0.320) rectangle (4.920,-0.580);
+\path[fill=white,draw=black!25,line width=0.4pt] (4.660,-0.620) rectangle (4.920,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (4.660,-0.920) rectangle (4.920,-1.180);
+\path[fill=white,draw=black!25,line width=0.4pt] (4.660,-1.220) rectangle (4.920,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (4.660,-1.520) rectangle (4.920,-1.780);
+\node[anchor=south] at (5.910,0.02) {DeepSeek};
+\node[anchor=north,text=black!60] at (5.310,-1.820) {\tiny 1};
+\path[fill=black!75,draw=white,line width=0.6pt] (5.180,-0.020) rectangle (5.440,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (5.180,-0.320) rectangle (5.440,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (5.180,-0.620) rectangle (5.440,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (5.180,-0.920) rectangle (5.440,-1.180);
+\path[fill=black!75,draw=white,line width=0.6pt] (5.180,-1.220) rectangle (5.440,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (5.180,-1.520) rectangle (5.440,-1.780);
+\node[anchor=north,text=black!60] at (5.610,-1.820) {\tiny 2};
+\path[fill=black!75,draw=white,line width=0.6pt] (5.480,-0.020) rectangle (5.740,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (5.480,-0.320) rectangle (5.740,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (5.480,-0.620) rectangle (5.740,-0.880);
+\path[fill=black!75,draw=white,line width=0.6pt] (5.480,-0.920) rectangle (5.740,-1.180);
+\path[fill=black!75,draw=white,line width=0.6pt] (5.480,-1.220) rectangle (5.740,-1.480);
+\path[fill=white,draw=black!25,line width=0.4pt] (5.480,-1.520) rectangle (5.740,-1.780);
+\node[anchor=north,text=black!60] at (5.910,-1.820) {\tiny 3};
+\path[fill=black!75,draw=white,line width=0.6pt] (5.780,-0.020) rectangle (6.040,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (5.780,-0.320) rectangle (6.040,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (5.780,-0.620) rectangle (6.040,-0.880);
+\path[fill=black!75,draw=white,line width=0.6pt] (5.780,-0.920) rectangle (6.040,-1.180);
+\path[fill=white,draw=black!25,line width=0.4pt] (5.780,-1.220) rectangle (6.040,-1.480);
+\path[fill=white,draw=black!25,line width=0.4pt] (5.780,-1.520) rectangle (6.040,-1.780);
+\node[anchor=north,text=black!60] at (6.210,-1.820) {\tiny 4};
+\path[fill=black!75,draw=white,line width=0.6pt] (6.080,-0.020) rectangle (6.340,-0.280);
+\path[fill=white,draw=black!25,line width=0.4pt] (6.080,-0.320) rectangle (6.340,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (6.080,-0.620) rectangle (6.340,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (6.080,-0.920) rectangle (6.340,-1.180);
+\path[fill=black!75,draw=white,line width=0.6pt] (6.080,-1.220) rectangle (6.340,-1.480);
+\path[fill=black!75,draw=white,line width=0.6pt] (6.080,-1.520) rectangle (6.340,-1.780);
+\node[anchor=north,text=black!60] at (6.510,-1.820) {\tiny 5};
+\path[fill=black!75,draw=white,line width=0.6pt] (6.380,-0.020) rectangle (6.640,-0.280);
+\path[fill=black!75,draw=white,line width=0.6pt] (6.380,-0.320) rectangle (6.640,-0.580);
+\path[fill=black!75,draw=white,line width=0.6pt] (6.380,-0.620) rectangle (6.640,-0.880);
+\path[fill=white,draw=black!25,line width=0.4pt] (6.380,-0.920) rectangle (6.640,-1.180);
+\path[fill=black!75,draw=white,line width=0.6pt] (6.380,-1.220) rectangle (6.640,-1.480);
+\path[fill=white,draw=black!25,line width=0.4pt] (6.380,-1.520) rectangle (6.640,-1.780);
+\node[anchor=north] at (3.330,-2.020) {Execução};
+\path[fill=black!75] (0.600,-2.420) rectangle (0.820,-2.640);
+\node[anchor=west] at (0.860,-2.530) {corresponde ao item};
+\path[fill=white,draw=black!25,line width=0.4pt] (3.300,-2.420) rectangle (3.520,-2.640);
+\node[anchor=west] at (3.560,-2.530) {não corresponde};
+\end{tikzpicture}
+\caption{Itens de referência apontados em cada execução (mesmos dados da Tabela~\ref{tab:m1-execucoes})}
+\Description{Grade com seis linhas (itens F1, F2, F3, D1, E1 e E2) e vinte colunas agrupadas por modelo (Claude, ChatGPT, Gemini e DeepSeek, cinco execuções cada). Células preenchidas indicam correspondência. O Claude preenche quase toda a grade, exceto D1 nas execuções 1, 2 e 4; o Gemini preenche só F2 e E2 em todas as execuções; ChatGPT e DeepSeek variam de uma execução para outra.}
+\label{fig:repeticao}
+\end{figure}
 
 \begin{table}[t]
 \caption{Itens correspondentes por execução (ordem F1 F2 F3 D1 E1 E2)}
