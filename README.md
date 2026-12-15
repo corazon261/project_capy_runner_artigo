@@ -7,7 +7,7 @@ Pacote de artefatos do artigo do **Squad 6**, disciplina AL0342 (Verificação e
 - **Autores:** Lucas Kaue Ribeiro Weber, Luiz Hermano Bernardes Martins, Gustavo Borges Arrussul Veiga, Guilherme Menhard, Mateus Estivalet Valau (UNIPAMPA).
 - **Repositório:** <https://github.com/corazon261/project_capy_runner_artigo>
 - **DOI (Zenodo):** [10.5281/zenodo.25216255](https://doi.org/10.5281/zenodo.25216255) (todas as versões; sempre leva à mais recente). Cada release tem também um DOI próprio, listado no registro do Zenodo.
-- **Versão arquivada citada no artigo:** release `v1.2` deste repositório (DOI na página do registro no Zenodo). A partir da `v1.2`, o zip arquivado no Zenodo não inclui o projeto Unity do jogo, que fica só neste repositório do GitHub; o arquivo analisado está, com linhas numeradas, em `artefatos/prompts/prompt_trecho_A.txt`. As versões `v1.0` a `v1.1` incluem o projeto Unity e têm os mesmos dados do estudo.
+- **Versão arquivada citada no artigo:** release `v1.2` deste repositório, DOI [10.5281/zenodo.25216851](https://doi.org/10.5281/zenodo.25216851). A partir da `v1.2`, o zip arquivado no Zenodo não inclui o projeto Unity do jogo, que fica só neste repositório do GitHub; o arquivo analisado está, com linhas numeradas, em `artefatos/prompts/prompt_trecho_A.txt`. As versões `v1.0` a `v1.1` incluem o projeto Unity e têm os mesmos dados do estudo.
 - **Como citar:** ver [CITATION.cff](CITATION.cff).
 
 ## 2. O estudo
