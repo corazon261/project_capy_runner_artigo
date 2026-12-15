@@ -70,6 +70,7 @@ python scripts/gerar_planilhas_classificacao.py dados_ia_geracoes.csv
 | Exemplos de apontamentos e decisão de correspondência | Linhas correspondentes de `achados_classificados.csv` (IA-015, IA-084, IA-158, IA-160, IA-189, IA-244, IA-268, IA-302); as decisões saem de `calcular_medidas.py --registros` |
 | Itens correspondentes por execução | `calcular_medidas.py`, bloco "Itens por execução" |
 | Figura: itens apontados em cada execução | Mesmos dados do bloco "Itens por execução" de `calcular_medidas.py`, desenhados em TikZ no próprio `.tex` |
+| Figura: apontamentos × itens cobertos por execução; razão apontamentos/par | Colunas "Apont." e "Itens" do bloco "Itens por execução"; a razão divide o total do bloco "Apontamentos por execução" pelo total de pares da correspondência |
 | União e interseção | `calcular_medidas.py`, linhas "união / em todas" do bloco "Itens por execução" |
 | Apontamentos por categoria declarada | `calcular_medidas.py`, bloco "Apontamentos por categoria declarada" |
 | Rótulos da triagem automática | `calcular_medidas.py`, bloco "Rótulos da triagem automática" |

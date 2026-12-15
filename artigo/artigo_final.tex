@@ -740,6 +740,65 @@ A exclusão de F4 mostra o valor de separar correspondência de validade. O Deep
 
 Por fim, a perda das listas das equipes impediu responder à pergunta original. O que os dados mostram é quais itens os modelos apontam e com que regularidade, e não se esses itens coincidem com os que um walkthrough humano encontra.
 
+\subsection{Volume, cobertura e custo de triagem}
+\label{subsec:volume}
+
+A Figura~\ref{fig:volume} relaciona o número de apontamentos de cada execução ao número de itens de referência que ela cobriu. Entre os modelos, mais apontamentos acompanharam mais itens: as execuções do Gemini ficaram entre quatro e seis apontamentos e dois itens, e as do Claude, entre 24 e 37 apontamentos e cinco ou seis itens. Dentro de cada modelo, porém, o volume não antecipa a cobertura. A execução 3 do DeepSeek, a mais longa desse modelo, com 33 apontamentos, cobriu quatro itens, menos que as execuções 1 e 2, com 27 e 23; no ChatGPT, as duas execuções com 14 apontamentos cobriram dois e três itens.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  % eixos: x = apontamentos (0 a 40), y = itens cobertos (0 a 6)
+  \foreach \v in {0,1,...,6} {\draw[black!12] (0,\v*0.55) -- (7.2,\v*0.55); \node[anchor=east,font=\scriptsize] at (-0.05,\v*0.55) {\v};}
+  \foreach \v in {0,10,20,30,40} {\node[anchor=north,font=\scriptsize] at (\v*0.18,-0.05) {\v};}
+  \draw[black!60] (0,0) -- (7.2,0); \draw[black!60] (0,0) -- (0,3.3);
+  \node[font=\scriptsize] at (3.6,-0.5) {Apontamentos na execução};
+  \node[font=\scriptsize,rotate=90] at (-0.55,1.65) {Itens cobertos (de 6)};
+  \fill[black] (4.320,2.750) circle (2.2pt);
+  \fill[black] (6.120,2.750) circle (2.2pt);
+  \fill[black] (5.760,3.300) circle (2.2pt);
+  \fill[black] (5.220,2.750) circle (2.2pt);
+  \fill[black] (6.660,3.300) circle (2.2pt);
+  \draw[black,thick,fill=white] (3.420-0.075,2.200-0.075) rectangle (3.420+0.075,2.200+0.075);
+  \draw[black,thick,fill=white] (2.520-0.075,1.100-0.075) rectangle (2.520+0.075,1.100+0.075);
+  \draw[black,thick,fill=white] (3.060-0.075,1.650-0.075) rectangle (3.060+0.075,1.650+0.075);
+  \draw[black,thick,fill=white] (2.520-0.075,1.650-0.075) rectangle (2.520+0.075,1.650+0.075);
+  \draw[black,thick,fill=white] (3.780-0.075,2.200-0.075) rectangle (3.780+0.075,2.200+0.075);
+  \fill[black!55] (0.900,1.100+0.1) -- (0.900-0.09,1.100-0.065) -- (0.900+0.09,1.100-0.065) -- cycle;
+  \fill[black!55] (1.120,1.100+0.1) -- (1.120-0.09,1.100-0.065) -- (1.120+0.09,1.100-0.065) -- cycle;
+  \fill[black!55] (1.080,1.100+0.1) -- (1.080-0.09,1.100-0.065) -- (1.080+0.09,1.100-0.065) -- cycle;
+  \fill[black!55] (1.300,1.100+0.1) -- (1.300-0.09,1.100-0.065) -- (1.300+0.09,1.100-0.065) -- cycle;
+  \fill[black!55] (0.720,1.100+0.1) -- (0.720-0.09,1.100-0.065) -- (0.720+0.09,1.100-0.065) -- cycle;
+  \draw[black,thick,fill=white] (4.860,2.750+0.1) -- (4.860+0.1,2.750) -- (4.860,2.750-0.1) -- (4.860-0.1,2.750) -- cycle;
+  \draw[black,thick,fill=white] (4.140,2.750+0.1) -- (4.140+0.1,2.750) -- (4.140,2.750-0.1) -- (4.140-0.1,2.750) -- cycle;
+  \draw[black,thick,fill=white] (5.940,2.200+0.1) -- (5.940+0.1,2.200) -- (5.940,2.200-0.1) -- (5.940-0.1,2.200) -- cycle;
+  \draw[black,thick,fill=white] (5.220,2.200+0.1) -- (5.220+0.1,2.200) -- (5.220,2.200-0.1) -- (5.220-0.1,2.200) -- cycle;
+  \draw[black,thick,fill=white] (4.140,2.200+0.1) -- (4.140+0.1,2.200) -- (4.140,2.200-0.1) -- (4.140-0.1,2.200) -- cycle;
+  % legenda
+  \begin{scope}[shift={(0,-1.0)},font=\scriptsize]
+    \fill[black] (0.1,0) circle (2.2pt); \node[anchor=west] at (0.2,0) {Claude};
+    \draw[black,thick,fill=white] (1.525,-0.075) rectangle (1.675,0.075); \node[anchor=west] at (1.75,0) {ChatGPT};
+    \fill[black!55] (3.4,0.1) -- (3.31,-0.065) -- (3.49,-0.065) -- cycle; \node[anchor=west] at (3.55,0) {Gemini};
+    \draw[black,thick,fill=white] (5.0,0.1) -- (5.1,0) -- (5.0,-0.1) -- (4.9,0) -- cycle; \node[anchor=west] at (5.15,0) {DeepSeek};
+  \end{scope}
+\end{tikzpicture}
+\caption{Apontamentos e itens de referência cobertos em cada uma das 20 execuções (dados da Tabela~\ref{tab:m1-execucoes}). Pontos coincidentes foram deslocados levemente na horizontal}
+\Description{Gráfico de dispersão com 20 pontos. No eixo horizontal, o número de apontamentos da execução, de 0 a 40; no vertical, os itens de referência cobertos, de 0 a 6. As cinco execuções do Gemini ficam juntas em 4 a 6 apontamentos e 2 itens. As do ChatGPT ficam entre 14 e 21 apontamentos e 2 a 4 itens. As do DeepSeek ficam entre 23 e 33 apontamentos e 4 ou 5 itens, e as do Claude entre 24 e 37 apontamentos e 5 ou 6 itens.}
+\label{fig:volume}
+\end{figure}
+
+Uma forma de expressar o custo da cobertura é a razão entre apontamentos produzidos e pares item--execução correspondentes. Ela foi de 5,8 no Claude (156/27), 5,3 no ChatGPT (85/16), 2,6 no Gemini (26/10) e 6,1 no DeepSeek (135/22). O Gemini exige menos leitura por item encontrado, mas nunca encontrou quatro dos seis itens; Claude e DeepSeek encontraram mais itens ao custo de cerca de seis apontamentos por item. Essa razão não é precisão: os apontamentos que não correspondem a itens podem ser problemas reais fora do gabarito, e não os avaliamos individualmente. Ela indica apenas quanto texto um revisor teria de ler para chegar aos itens que o gabarito conhece.
+
+\subsection{Relação com a literatura}
+
+Mäntylä e Lassenius~\cite{mantyla2009defects} observaram que cerca de três quartos dos defeitos encontrados em revisões humanas eram de evolutividade. Nas categorias declaradas pelos modelos (Tabela~\ref{tab:categorias}), a proporção se inverte: 263 dos 402 apontamentos (65\%) foram declarados funcionais (F1 a F4), e 94 (23\%), de evolutividade (E1 e E2). As bases não são diretamente comparáveis, pois as categorias são as declaradas pelos modelos, sem validação, e o prompt apresenta as categorias funcionais primeiro. Ainda assim, a diferença sugere que, diante de uma tarefa de revisão, os modelos tendem a apresentar seus apontamentos como erros de comportamento. A tendência aparece também nos falsos positivos: 22 dos 28 registros da Tabela~\ref{tab:fp} foram declarados funcionais (F1 a F3), embora descrevam comportamentos corretos.
+
+A variação entre execuções é coerente com o não determinismo que Ouyang et al.~\cite{ouyang2025nondeterminism} relataram na geração de código, agora em uma tarefa de revisão: com o mesmo prompt e o mesmo arquivo, a interseção dos itens foi de dois no ChatGPT, no Gemini e no DeepSeek, e de cinco no Claude. Quanto à ancoragem discutida por Tufano et al.~\cite{tufano2024deep}, os dados não a medem, mas indicam o que estaria em jogo: uma equipe que recebesse uma execução do Gemini seria exposta a F2 e E2 e a nenhum dos outros quatro itens, e uma equipe que recebesse qualquer execução do DeepSeek seria exposta também à crítica incorreta ao sinal da velocidade em rampa (Tabela~\ref{tab:exemplos}).
+
+\subsection{Implicações para o uso em walkthrough}
+
+Os resultados sugerem três cuidados para quem pretende usar LLMs como apoio a um walkthrough de código de gameplay, a serem testados em estudos com equipes. Primeiro, uma execução isolada não representa o modelo: no ChatGPT, a mesma condição cobriu de dois a quatro itens, e só a união das cinco execuções alcançou os seis. Se o objetivo é cobertura, mais de uma execução é necessária, e o custo é o volume a triar (Seção~\ref{subsec:volume}). Segundo, a categoria declarada não deve orientar a triagem: IA-244 foi declarado D1 e descreve E1, e as categorias funcionais concentram tanto os itens quanto os falsos positivos. A triagem precisa comparar localização e causa, como fizemos na correspondência. Terceiro, cada apontamento precisa ser conferido contra a configuração do motor e dos prefabs, e não apenas contra o script: a crítica a \texttt{DistanceToGround}, repetida nas cinco execuções do Claude, só se mostra inaplicável quando se consulta o prefab. Em um walkthrough, essa conferência cabe naturalmente ao autor do código, que conhece a configuração do jogo e conduz a sessão~\cite{yourdon1989walkthroughs}.
+
 \subsection{O que o resultado não permite afirmar}
 \label{subsec:nao-permite}
 
