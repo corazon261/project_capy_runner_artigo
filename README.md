@@ -73,6 +73,7 @@ python scripts/gerar_planilhas_classificacao.py dados_ia_geracoes.csv
 | União e interseção | `calcular_medidas.py`, linhas "união / em todas" do bloco "Itens por execução" |
 | Apontamentos por categoria declarada | `calcular_medidas.py`, bloco "Apontamentos por categoria declarada" |
 | Rótulos da triagem automática | `calcular_medidas.py`, bloco "Rótulos da triagem automática" |
+| Motivos dos falsos positivos | `calcular_medidas.py`, bloco "Motivos anotados nos falsos positivos da triagem" (coluna `Detalhe` do CSV) |
 | Teste de controle (texto da Seção de resultados) | `artefatos/controle/respostas_teste_controle.csv` |
 | Kappa de Fleiss entre execuções | `calcular_medidas.py`, bloco "Kappa de Fleiss" (duas implementações da fórmula) |
 | Casos de fronteira (IA-010, IA-019, IA-040, IA-360, IA-361…) | Linhas correspondentes de `achados_classificados.csv` |

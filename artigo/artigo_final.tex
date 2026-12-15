@@ -168,14 +168,20 @@ LLMs recebem instruções e contexto em linguagem natural para produzir resposta
 \section{Trabalhos Relacionados}
 \label{sec:trabalhos-relacionados}
 
-O estudo se apoia em trabalhos clássicos sobre inspeção e walkthrough~\cite{fagan1976design,yourdon1989walkthroughs} e em pesquisas sobre os tipos de problemas encontrados em revisões de código~\cite{mantyla2009defects}. Porter et al.~\cite{porter1995detection} discutem como a reunião acrescenta ou descarta problemas identificados na preparação individual. No domínio de jogos, revisões discutem processos de engenharia de software e práticas de teste~\cite{aleem2016game,chueca2024consolidation,politowski2021survey,roque2025testing}, e catálogos específicos de jogos e Unity oferecem critérios para problemas estruturais e de desempenho~\cite{borrelli2020unity,nardone2023gamesmells}. Na revisão com LLMs, estudos investigam a qualidade dos comentários, a interação com revisores e os riscos de ancoragem~\cite{hou2024large,adalsteinsson2025rethinking,tufano2024deep}. Esses trabalhos motivam o estudo, mas não substituem a avaliação do arquivo e das condições usadas aqui.
+\paragraph{Revisão de código e walkthrough.} A inspeção de Fagan~\cite{fagan1976design} estabeleceu um processo formal, com papéis, preparação individual e reunião, enquanto o walkthrough é conduzido pelo autor do artefato e é menos formal~\cite{yourdon1989walkthroughs}. Porter et al.~\cite{porter1995detection} discutem como a reunião acrescenta ou descarta problemas identificados na preparação individual. Mäntylä e Lassenius~\cite{mantyla2009defects} mostraram que cerca de três quartos dos defeitos encontrados em revisões de código são de evolutividade, e não funcionais. Por isso, nossa taxonomia inclui as categorias E1 e E2, e nossa medida não se restringe a falhas de comportamento.
+
+\paragraph{Qualidade de software em jogos.} Murphy-Hill et al.~\cite{murphyhill2014cowboys} relatam que o desenvolvimento de jogos difere do desenvolvimento de software convencional em aspectos como requisitos criativos, difíceis de especificar, e menor uso de testes automatizados. Revisões sistemáticas tratam do processo de engenharia de software em jogos e das práticas de teste da indústria~\cite{aleem2016game,chueca2024consolidation,politowski2021survey,roque2025testing}, e Lewis et al.~\cite{lewis2010whatwentwrong} propõem uma taxonomia de bugs de jogos que distingue, entre outras, falhas temporais e falhas de estado inválido. No nível do código, Borrelli et al.~\cite{borrelli2020unity} e Nardone et al.~\cite{nardone2023gamesmells} catalogaram \textit{smells} específicos de jogos e de Unity, incluindo problemas de desempenho. Esses catálogos sustentam os critérios de D1 e E1 e a leitura de que uma operação em \texttt{Update} só é problema dependendo do contexto.
+
+\paragraph{LLMs na engenharia de software e na revisão de código.} Hou et al.~\cite{hou2024large} mapearam o uso de LLMs em tarefas de engenharia de software, e Wang et al.~\cite{wang2024testing} fizeram o mesmo para teste de software, da geração de testes à depuração. Em jogos, o levantamento de Gallotta et al.~\cite{gallotta2024survey} trata principalmente dos papéis dos LLMs dentro do jogo e no apoio ao design, e não da revisão do código de gameplay. Na revisão de código com LLMs, Aðalsteinsson et al.~\cite{adalsteinsson2025rethinking} estudaram fluxos de revisão com assistência de LLM em ambiente industrial; Alami e Ernst~\cite{alami2025human} entrevistaram engenheiros e relatam que comentários de IA são recebidos de modo diferente dos de colegas e exigem verificação; e Tufano et al.~\cite{tufano2024deep} observaram que revisores expostos a revisões automáticas tendem a se concentrar nos pontos sugeridos, o risco de ancoragem que motivou o desenho original deste estudo. Ouyang et al.~\cite{ouyang2025nondeterminism} mostraram que as respostas do ChatGPT a uma mesma tarefa de código variam entre execuções, o que justifica repetirmos cada condição cinco vezes.
+
+\paragraph{Posição deste estudo.} Diferentemente desses trabalhos, medimos o que modelos acessados por interfaces web apontam em um arquivo real de gameplay, comparando com itens de referência definidos por linha e causa, e relatamos a repetição entre execuções do mesmo modelo, e não apenas uma taxa agregada.
 
 \section{Metodologia}
 \label{sec:metodologia}
 
 \subsection{Desenho}
 
-O estudo é exploratório e descritivo. Submetemos um único arquivo a cinco execuções de cada uma de quatro condições de IA e comparamos os apontamentos com os itens de referência. As repetições sobre o mesmo arquivo não constituem amostras independentes de projetos ou defeitos.
+O estudo é exploratório e descritivo~\cite{runeson2009guidelines}. Submetemos um único arquivo a cinco execuções de cada uma de quatro condições de IA e comparamos os apontamentos com os itens de referência. As repetições sobre o mesmo arquivo não constituem amostras independentes de projetos ou defeitos.
 
 As duas equipes humanas (R1--R3 e R4--R6) realizaram walkthroughs sobre o mesmo arquivo, mas suas listas consolidadas e anotações individuais se perderam, e não as usamos em nenhum resultado. Mantivemos apenas uma revisão humana individual complementar (R7), cujo documento foi preservado e que relatamos separadamente, sem tratá-la como walkthrough de equipe.
 
@@ -239,6 +245,14 @@ DeepSeek & não informada pela interface & web & sim & 23/11/2026\\
 
 Todas as execuções foram conduzidas por um dos autores, Luiz Hermano Bernardes Martins. As cinco execuções do Claude foram feitas na interface web, com conta logada e assinatura paga. O DeepSeek foi incluído depois das três primeiras condições e executado uma semana mais tarde, por sugestão da professora da disciplina, para ampliar os dados. Ele só responde com login; a ``pesquisa inteligente'' estava ativa por padrão e o modo de raciocínio estendido, desativado. As demais configurações (temperatura, parâmetros de amostragem) não são expostas pelas interfaces web e não foram controladas.
 
+\paragraph{Prompt.} O prompt (SHA-256 \texttt{105ae36f\ldots bfa660f}, publicado no pacote) atribui ao modelo o papel de revisor em um walkthrough de código de gameplay em Unity e entrega três blocos: a descrição do comportamento pretendido do componente, a taxonomia da Tabela~\ref{tab:taxonomia} com exemplos e o arquivo com as linhas numeradas. A tarefa e o formato de resposta são:
+
+\begin{quote}\small
+Liste todos os problemas que encontrar no trecho. [\ldots] Não reescreva nem corrija o código. Formato da resposta: apenas uma tabela, com uma linha por problema e as colunas linha inicial, linha final, categoria e descrição em uma frase. Se não encontrar problemas, responda apenas ``nenhum problema encontrado''.
+\end{quote}
+
+\noindent O formato tabular permitiu registrar cada linha da resposta como um apontamento, com localização e categoria declaradas pelo próprio modelo. A taxonomia é a mesma do roteiro entregue aos revisores humanos, para que as duas condições usassem o mesmo vocabulário.
+
 \subsection{Classificação dos apontamentos}
 \label{subsec:classificacao}
 
@@ -255,7 +269,7 @@ Dois casos de fronteira ficaram fora da contagem principal: o registro IA-361 de
 
 \paragraph{Repetição.} Para cada modelo, relatamos os itens por execução, a união (itens encontrados em ao menos uma execução) e a interseção (itens encontrados em todas).
 
-\paragraph{Repetibilidade dos demais apontamentos.} Como diagnóstico, calculamos o kappa de Fleiss entre as cinco execuções de cada modelo sobre 36 unidades (12 métodos $\times$ grupos funcional, desempenho e evolutividade). Retiramos os registros correspondentes ao gabarito (incluindo F4), os rotulados como falso positivo, a categoria O e os registros fora de qualquer método; os demais marcam o par método--grupo da categoria declarada. O coeficiente mede repetibilidade da codificação, e não validade dos problemas.
+\paragraph{Repetibilidade dos demais apontamentos.} Como diagnóstico, calculamos o kappa de Fleiss~\cite{fleiss1971measuring} entre as cinco execuções de cada modelo sobre 36 unidades (12 métodos $\times$ grupos funcional, desempenho e evolutividade). Retiramos os registros correspondentes ao gabarito (incluindo F4), os rotulados como falso positivo, a categoria O e os registros fora de qualquer método; os demais marcam o par método--grupo da categoria declarada. O coeficiente mede repetibilidade da codificação, e não validade dos problemas.
 
 \section{Resultados}
 \label{sec:resultados}
@@ -585,7 +599,31 @@ O & 5 & 1 & 0 & 1 & 7 \\
 \end{tabularx}
 \end{table}
 
-A triagem automática rotulou como falso positivo nove registros do ChatGPT e 19 do DeepSeek, e nenhum do Claude ou do Gemini (Tabela~\ref{tab:rotulos}). Como a triagem foi feita por um modelo da família Claude e não foi validada, a ausência desse rótulo não demonstra precisão. Não calculamos taxas de precisão, alucinação ou inconclusivos.
+A triagem automática rotulou como falso positivo nove registros do ChatGPT e 19 do DeepSeek, e nenhum do Claude ou do Gemini (Tabela~\ref{tab:rotulos}). Como a triagem foi feita por um modelo da família Claude e não foi validada, a ausência desse rótulo não demonstra precisão. Não calculamos taxas de precisão, alucinação ou inconclusivos. A Tabela~\ref{tab:fp} agrupa os 28 registros rotulados como falso positivo pelo motivo anotado na triagem. Os motivos se concentram em poucos trechos do código: a crítica ao sinal da velocidade em rampa responde por oito registros, sete deles do DeepSeek, e a leitura de que pular a partir do chão comum seria um erro aparece em quatro execuções do ChatGPT. Esses apontamentos citam elementos reais do código, mas interpretam incorretamente o comportamento, o que é coerente com a distinção entre correspondência textual e validade técnica (Seção~\ref{sec:fundamentacao}).
+
+\begin{table}[t]
+\caption{Motivos anotados nos registros rotulados como falso positivo pela triagem}
+\label{tab:fp}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{Yrr}
+\toprule
+\textbf{Motivo anotado} & \textbf{ChatGPT} & \textbf{DeepSeek}\\
+\midrule
+Sinal da velocidade em rampa tido como erro & 1 & 7\\
+Pular a partir do chão tido como erro & 4 & 0\\
+\texttt{OverlapCircle} tratado como custo por frame & 1 & 3\\
+\texttt{VelocityLimiter} tido como anulando a física & 0 & 3\\
+Impulso de pulo em \texttt{Update} tido como erro & 0 & 2\\
+Limites de velocidade tidos como simétricos & 0 & 2\\
+Normal nula tida como rampa & 1 & 1\\
+Linha errada para \texttt{GameManager.Instance} & 1 & 1\\
+Literal 0 tratado como número mágico & 1 & 0\\
+\midrule
+Total & 9 & 19\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \begin{table}[t]
 \caption{Rótulos da triagem automática, anteriores à fixação de F4 e E1}
@@ -710,9 +748,11 @@ Não se pode afirmar que os modelos encontram os mesmos problemas que um walkthr
 \section{Ameaças à validade}
 \label{sec:ameacas}
 
+Organizamos as ameaças nas quatro classes usuais em estudos empíricos de engenharia de software~\cite{wohlin2024experimentation}.
+
 \subsection{Construto}
 
-A medida principal é correspondência com itens de referência, e não detecção de falhas observadas. Os itens foram selecionados no código existente, e não inseridos com comportamento conhecido; F4 foi excluído por não ser defeito, e F3 descreve um risco estrutural. As definições de F4 e E1 foram fixadas depois da coleta, embora antes do cálculo das correspondências apresentadas. A regra de sobreposição exclui IA-361 apesar da causa semelhante a F2; a Tabela~\ref{tab:sensibilidade} mostra o efeito dessas decisões.
+A medida principal é correspondência com itens de referência, e não detecção de falhas observadas. Os itens foram selecionados no código existente, e não inseridos com comportamento conhecido; F4 foi excluído por não ser defeito, e F3 descreve um risco estrutural. As definições de F4 e E1 foram fixadas depois da coleta, embora antes do cálculo das correspondências apresentadas. A regra de sobreposição exclui IA-361 apesar da causa semelhante a F2; a Tabela~\ref{tab:sensibilidade} mostra o efeito dessas decisões. Além disso, alguns exemplos da taxonomia no prompt coincidem com a natureza de itens de referência, como o deslocamento não multiplicado por \texttt{Time.deltaTime} em F3, o código duplicado em E1 e os literais mágicos em E2. Esses exemplos podem ter orientado os modelos para esses itens; como o mesmo prompt foi usado em todas as condições, o efeito atinge as comparações entre modelos de forma igual, mas pode elevar as correspondências absolutas.
 
 \subsection{Interna}
 

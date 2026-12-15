@@ -6,7 +6,8 @@ Uso:
 
 Imprime:
   - apontamentos por execução (Tabela de volume);
-  - apontamentos por categoria declarada e rótulos da triagem;
+  - apontamentos por categoria declarada, rótulos da triagem e motivos dos
+    falsos positivos;
   - correspondência por item e por condição (M1), com e sem F4;
   - itens por execução, união e interseção;
   - sensibilidade aos casos de fronteira IA-361 e IA-370 e à inclusão de F4;
@@ -157,6 +158,15 @@ def main():
         v = [sum(1 for r in rows if modelo(r) == m
                  and r["Avaliação (proposta do operador)"] == rot) for m in MODELOS]
         print(f"{rot:22s}" + "".join(f"{x:>6d}" for x in v))
+
+    print("\n== Motivos anotados nos falsos positivos da triagem ==")
+    motivos = {}
+    for r in rows:
+        if r["Avaliação (proposta do operador)"] == "falso positivo":
+            k = r["Detalhe"]
+            motivos.setdefault(k, {m: 0 for m in MODELOS})[modelo(r)] += 1
+    for k, v in sorted(motivos.items(), key=lambda kv: -sum(kv[1].values())):
+        print(f"{k[:60]:60s}" + "".join(f"{v[m]:>4d}" for m in MODELOS))
 
     print("\n== Correspondência por item (pares item-execução) ==")
     print("ID  " + "".join(f"{m:>10s}" for m in MODELOS))
