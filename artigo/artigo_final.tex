@@ -243,7 +243,7 @@ Todas as execuções foram conduzidas por um dos autores, Luiz Hermano Bernardes
 \subsection{Classificação dos apontamentos}
 \label{subsec:classificacao}
 
-Registramos os apontamentos em CSV, com modelo, execução, localização, categoria declarada e descrição. Não há duplicatas textualmente idênticas dentro de uma execução. Uma primeira triagem foi feita por um modelo Claude, que rotulou cada registro como ``item do gabarito'', ``válido ou discutível'' ou ``falso positivo''. Depois da fixação de F4 e E1, revisamos as correspondências registro a registro com apoio do ChatGPT (GPT-6 Sol), registrando para cada alteração o identificador, a justificativa e a linha do CSV. A categoria declarada pelo modelo foi preservada.
+Registramos os apontamentos em CSV, com modelo, execução, localização, categoria declarada e descrição. Não há duplicatas textualmente idênticas dentro de uma execução. Uma primeira triagem foi feita por um modelo Claude, que rotulou cada registro como ``item do gabarito'', ``válido ou discutível'' ou ``falso positivo''. Depois da fixação de F4 e E1, revisamos as correspondências registro a registro com apoio do ChatGPT (GPT-6 Sol). O registro dessa revisão não foi preservado; as correspondências finais são reproduzidas a partir de \path{achados_classificados.csv} pelo script \path{scripts/calcular_medidas.py}, que documenta os critérios aplicados e lista os registros que pontuam cada item. A categoria declarada pelo modelo foi preservada.
 
 Essa classificação não foi feita por dois avaliadores humanos independentes, e por isso não reportamos acordo nem kappa entre juízes. As correspondências são uma proposta rastreável, que tratamos como ameaça à validade (Seção~\ref{sec:ameacas}).
 
@@ -563,7 +563,7 @@ Registramos apontamentos estáticos, sem executar o jogo para observar falhas e 
 
 \paragraph{Ampliar o objeto.} Para enfrentar a limitação da Seção~\ref{subsec:lim-arquivo}, replicar o procedimento em outros controladores e projetos, com mais de um item por categoria e itens com comportamento incorreto demonstrado antes da coleta.
 
-\paragraph{Comparar com walkthrough humano, com e sem IA.} Em resposta à Seção~\ref{subsec:lim-humano}, repetir o walkthrough com equipes sem IA e com acesso às sugestões, preservando as anotações individuais e as listas consolidadas, para medir coincidência com os modelos, efeito da reunião e ancoragem.
+\paragraph{Comparar com walkthrough humano, com e sem IA} Em resposta à Seção~\ref{subsec:lim-humano}, repetir o walkthrough com equipes sem IA e com acesso às sugestões, preservando as anotações individuais e as listas consolidadas, para medir coincidência com os modelos, efeito da reunião e ancoragem.
 
 \paragraph{Medir ocorrência e esforço.} Diante da Seção~\ref{subsec:lim-estatica}, construir cenários reproduzíveis de execução para os apontamentos e registrar o tempo e as decisões de triagem, relacionando o apontamento estático à consequência observável.
 
@@ -580,7 +580,7 @@ O código do jogo está em \url{https://github.com/corazon261/project_capy_runne
 
 \section*{Declaração de Uso de IA}
 
-Claude, ChatGPT, Gemini e DeepSeek participaram como condições de revisão de código, nas versões e datas da Tabela~\ref{tab:condicoes}. A triagem inicial dos apontamentos foi feita com o Claude Opus 5.5, em 16/11/2026 para Claude, ChatGPT e Gemini e em 23/11/2026 para o DeepSeek. A revisão das correspondências, a geração de scripts de conferência e a organização do LaTeX tiveram apoio do ChatGPT (GPT-6 Sol), em 16/11 e 23/11/2026, nos mesmos dias das execuções. A reescrita final do texto, a conferência do histórico do repositório e o recálculo das tabelas de seis itens a partir das sequências por execução tiveram apoio do Claude Opus 5.5 (claude.ai), em 14/12/2026. Revisamos todas as contagens e decisões; a responsabilidade pelo conteúdo é dos autores.
+Claude, ChatGPT, Gemini e DeepSeek participaram como condições de revisão de código, nas versões e datas da Tabela~\ref{tab:condicoes}. A triagem inicial dos apontamentos foi feita com o Claude Opus 5.5, em 16/11/2026 para Claude, ChatGPT e Gemini e em 23/11/2026 para o DeepSeek. A revisão das correspondências, a geração de scripts de conferência e a organização do LaTeX tiveram apoio do ChatGPT (GPT-6 Sol), em 16/11 e 23/11/2026, nos mesmos dias das execuções. A reescrita final do texto, a conferência do histórico do repositório e o recálculo das tabelas de seis itens a partir das sequências por execução tiveram apoio do Claude Opus 5.5 (claude.ai), em 14/12/2026. No mesmo dia, o script que recalcula as tabelas a partir dos CSVs, a aplicação do checklist de relato com LLMs, a transcrição anonimizada da revisão R7 e a organização do repositório tiveram apoio do Claude Opus 5.5 (Claude Code). Revisamos todas as contagens e decisões; a responsabilidade pelo conteúdo é dos autores.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{referencias}
