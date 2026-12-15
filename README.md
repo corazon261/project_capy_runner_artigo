@@ -7,7 +7,7 @@ Pacote de artefatos do artigo do **Squad 6**, disciplina AL0342 (Verificação e
 - **Autores:** Lucas Kaue Ribeiro Weber, Luiz Hermano Bernardes Martins, Gustavo Borges Arrussul Veiga, Guilherme Menhard, Mateus Estivalet Valau (UNIPAMPA).
 - **Repositório:** <https://github.com/corazon261/project_capy_runner_artigo>
 - **DOI (Zenodo):** [10.5281/zenodo.25216255](https://doi.org/10.5281/zenodo.25216255) (todas as versões; sempre leva à mais recente). Cada release tem também um DOI próprio, listado no registro do Zenodo.
-- **Versão arquivada citada no artigo:** release `v1.1` deste repositório, DOI [10.5281/zenodo.25216573](https://doi.org/10.5281/zenodo.25216573). As releases `v1.0` e `v1.0.1` têm os mesmos dados; a `v1.1` acrescenta o checklist de relato com LLM (`docs/CHECKLIST_LLM.md`), a revisão das ameaças à validade e este README atualizado.
+- **Versão arquivada citada no artigo:** release `v1.2` deste repositório (DOI na página do registro no Zenodo). A partir da `v1.2`, o zip arquivado no Zenodo não inclui o projeto Unity do jogo, que fica só neste repositório do GitHub; o arquivo analisado está, com linhas numeradas, em `artefatos/prompts/prompt_trecho_A.txt`. As versões `v1.0` a `v1.1` incluem o projeto Unity e têm os mesmos dados do estudo.
 - **Como citar:** ver [CITATION.cff](CITATION.cff).
 
 ## 2. O estudo
@@ -34,7 +34,7 @@ Submetemos o arquivo `Assets/Scripts/Player/PlayerController.cs` (184 linhas) do
 | [docs/DECLARACAO_IA.md](docs/DECLARACAO_IA.md) | Declaração de uso de IA: modelos avaliados, triagem e ferramentas de apoio, com datas. |
 | [docs/CHECKLIST_LLM.md](docs/CHECKLIST_LLM.md) | Checklist de relato de estudo com LLM: as oito diretrizes de Baltes et al. (llm-guidelines.org) aplicadas ao estudo, com a situação de cada item. |
 | [docs/AUTORIZACAO_TERAS_STUDIO_assinada.pdf](docs/AUTORIZACAO_TERAS_STUDIO_assinada.pdf) | Autorização da Teras Studio para uso e publicação do código (versão em texto: [`.md`](docs/AUTORIZACAO_TERAS_STUDIO.md)). |
-| `Assets/`, `Packages/`, `ProjectSettings/` | Projeto Unity do jogo (todos os direitos reservados; ver seção 7). |
+| `Assets/`, `Packages/`, `ProjectSettings/`, `UIElementsSchema/` | Projeto Unity do jogo (todos os direitos reservados; ver seção 7). Disponível só no GitHub, fora do zip arquivado no Zenodo a partir da `v1.2`. |
 
 ## 4. Requisitos
 
